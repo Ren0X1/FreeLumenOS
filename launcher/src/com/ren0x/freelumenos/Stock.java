@@ -17,15 +17,15 @@ final class Stock {
         Intent i = new Intent().setComponent(new ComponentName("com.softwinner.awlivetv", "com.softwinner.awlivetv.MainActivity"));
         i.putExtra("input_source", "HDMI2");   // este modelo: sourceList "HDMI2,USB" en /oem/shortcuts.config
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        start(c, i, "HDMI");
+        start(c, i, c.getString(R.string.hdmi));
     }
 
     static void usb(Context c) {
-        open(c, "com.hisilicon.explorer", "com.hisilicon.explorer.activity.MainExplorerActivity", "USB");
+        open(c, "com.hisilicon.explorer", "com.hisilicon.explorer.activity.MainExplorerActivity", c.getString(R.string.usb));
     }
 
     static void cast(Context c) {
-        open(c, "com.htc.samescreen", "com.htc.samescreen.MainActivity", "Duplicar pantalla");
+        open(c, "com.htc.samescreen", "com.htc.samescreen.MainActivity", c.getString(R.string.cast));
     }
 
     static void open(Context c, String pkg, String cls, String what) {

@@ -194,7 +194,7 @@ def main():
     record(3, 4, ks1 != ks0 and setting("system", "sound_effects_enabled") == ks0, f"sonido de teclas {ks0} → {ks1} → {ks0}")
 
     ok = []
-    for rows, name in ((5, "LanguageActivity"), (6, "DateTimeActivity"), (7, "KeyboardActivity")):
+    for rows, name in ((6, "LanguageActivity"), (7, "DateTimeActivity"), (8, "KeyboardActivity")):   # fila 5: idioma de FreeLumenOS
         fresh(); rail_to(4); key(*["DPAD_DOWN"] * rows); key("DPAD_CENTER", wait=3)
         ok.append(name in top())
         key("HOME", wait=2)

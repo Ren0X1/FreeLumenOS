@@ -41,7 +41,7 @@ final class Updater {
         if (running || (!force && now - p.getLong("last", 0) < CHECK_EVERY)) return;
         running = true;
         p.edit().putLong("last", now).apply();
-        Context app = a.getApplicationContext();
+        Context app = Lang.wrap(a.getApplicationContext());   // avisos en el idioma de FreeLumenOS
         if (force) toast(app, app.getString(R.string.update_checking));
         new Thread(() -> {
             try {

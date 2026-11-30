@@ -90,6 +90,11 @@ public class HomeActivity extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Lang.wrap(base));   // idioma de FreeLumenOS, no el de Android
+    }
+
+    @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Ui.init(this);
@@ -118,6 +123,12 @@ public class HomeActivity extends Activity {
         focusContent();
         registerReceivers();
         openFromRemote(getIntent());
+        if (reopenSettingsRow >= 0) {
+            pages[P_SET].row = reopenSettingsRow;
+            reopenSettingsRow = -1;
+            showPage(P_SET);
+            focusContent();
+        }
     }
 
     /** Botones especiales del mando (RemoteActivity): calibrar ángulo, esquinas, ajustes. */
@@ -796,7 +807,10 @@ public class HomeActivity extends Activity {
 
     // ------------------------------------------------------------------ Ajustes
 
-    private TextView screenOffVal, sleepVal, wifiVal, adbVal;
+    private TextView screenOffVal, sleepVal, wifiVal, adbVal, uiLangVal;
+    /** Tras cambiar de idioma la pantalla se recrea: volver a la fila del selector. */
+    private static int reopenSettingsRow = -1;
+    private static final int R_UI_LANG = 5;
     private View keySoundToggle, adbToggle;
     private Tile infoTile;
 
@@ -831,6 +845,13 @@ public class HomeActivity extends Activity {
         ks.action = () -> { Sys.setKeySounds(this, !Sys.keySounds(this)); refreshSettings(); };
 
         list.addView(group(R.string.group_system, true));
+        Tile ui = setting(list, p, R.string.app_language, R.string.help_app_language);
+        uiLangVal = value(ui, "");
+        ui.adjust = d -> {
+            Lang.set(this, Lang.index(this) + d);
+            reopenSettingsRow = R_UI_LANG;
+            recreate();   // vuelve a montar todas las pantallas con el idioma nuevo
+        };
         Tile lang = setting(list, p, R.string.language, R.string.help_language);
         chevron(lang);
         lang.action = () -> Sys.language(this);
@@ -873,6 +894,7 @@ public class HomeActivity extends Activity {
 
     private void refreshSettings() {
         if (screenOffVal == null) return;
+        uiLangVal.setText("‹  " + Lang.NAMES[Lang.index(this)] + "  ›");
         int so = Sys.SCREEN_OFF[Sys.screenOffIndex(this)];
         screenOffVal.setText("‹  " + (so < 0 ? getString(R.string.never) : getString(R.string.minutes, so)) + "  ›");
         int left = Sys.sleepLeft(this);
@@ -1155,11 +1177,11 @@ public class HomeActivity extends Activity {
     private List<App> loadApps() {
         PackageManager pm = getPackageManager();
         Set<String> hidden = new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.hidden_packages)));
+        // nombres propios (y traducidos) para apps de fábrica con nombres mal traducidos
         Map<String, String> names = new java.util.HashMap<>();
-        for (String s : getResources().getStringArray(R.array.label_overrides)) {
-            int bar = s.indexOf('|');
-            if (bar > 0) names.put(s.substring(0, bar), s.substring(bar + 1));
-        }
+        names.put("com.htc.clearmemory", getString(R.string.name_clearmemory));
+        names.put("com.htc.storeos", getString(R.string.name_appstore));
+        names.put("com.android.documentsui", getString(R.string.name_files));
         Map<String, App> byPkg = new LinkedHashMap<>();
         for (String cat : new String[]{Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
             Intent q = new Intent(Intent.ACTION_MAIN).addCategory(cat);

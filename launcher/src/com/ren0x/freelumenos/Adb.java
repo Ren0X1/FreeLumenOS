@@ -74,7 +74,7 @@ final class Adb {
     static void pair(Context c) {
         Intent i = new Intent().setComponent(new ComponentName("com.android.tv.settings",
                 "com.android.tv.settings.system.development.DevelopmentActivity")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        Stock.start(c, i, "Opciones para desarrolladores");
+        Stock.start(c, i, c.getString(R.string.dev_options));
     }
 
     private Adb() {}

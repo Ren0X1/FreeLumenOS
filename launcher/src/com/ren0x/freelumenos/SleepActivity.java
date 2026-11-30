@@ -20,6 +20,11 @@ public class SleepActivity extends Activity {
     private TextView count;
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Lang.wrap(base));   // idioma de FreeLumenOS, no el de Android
+    }
+
+    @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Ui.init(this);

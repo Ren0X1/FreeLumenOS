@@ -12,13 +12,6 @@
     </string-array>
     <integer name="dock_size">5</integer>
 
-    <!-- Nombres propios para apps de fábrica mal traducidas: paquete|nombre -->
-    <string-array name="label_overrides">
-        <item>com.htc.clearmemory|Liberar memoria</item>
-        <item>com.htc.storeos|AppStore</item>
-        <item>com.android.documentsui|Archivos</item>
-    </string-array>
-
     <!-- Nunca se muestran en Apps: el sistema, el menú de fábrica y lo que ya tiene su sitio en Entradas -->
     <string-array name="hidden_packages">
         <item>com.ren0x.freelumenos</item>

@@ -88,6 +88,10 @@ def version():
 
 
 def build():
+    import check_strings  # every language must have every text, or the build stops here
+    problems = check_strings.check()[0]
+    if problems:
+        sys.exit("Missing or broken translations:\n" + "\n".join(problems))
     for k in ("platform.pk8", "platform.x509.pem"):
         if not (KEYS / k).exists():
             sys.exit(f"keys/{k} missing: run `python tools/setup.py --keys`.")

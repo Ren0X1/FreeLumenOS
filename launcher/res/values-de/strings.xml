@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deutsch -->
+<resources>
+    <string name="nav_home">Start</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_inputs">Eingänge</string>
+    <string name="nav_projector">Projektor</string>
+    <string name="nav_settings">Einstellungen</string>
+
+    <string name="morning">Guten Morgen</string>
+    <string name="afternoon">Guten Tag</string>
+    <string name="night">Guten Abend</string>
+
+    <string name="your_apps">Deine Apps</string>
+    <string name="inputs">Eingänge</string>
+    <string name="projector">Projektor</string>
+    <string name="apps_title">Apps</string>
+    <string name="apps_count">%1$d installiert</string>
+    <string name="inputs_sub">Was per Kabel oder über das Netzwerk hereinkommt</string>
+    <string name="name_clearmemory">Speicher freigeben</string>
+    <string name="name_files">Dateien</string>
+
+    <string name="wifi_off">Kein WLAN</string>
+    <string name="ethernet">Kabel</string>
+
+    <string name="hdmi_sub">Konsole, PC, Receiver…</string>
+    <string name="usb_none">Kein Speicher angeschlossen</string>
+    <string name="cast">Bildschirm spiegeln</string>
+    <string name="cast_sub">Vom Handy oder PC</string>
+
+    <string name="keystone">Trapez</string>
+    <string name="zoom">Zoom</string>
+    <string name="picture">Bild</string>
+    <string name="automatic">Automatisch</string>
+    <string name="manual">Manuell</string>
+    <string name="corners">Ecken</string>
+    <string name="corners_set">Angepasst</string>
+    <string name="corners_none">Nicht angepasst</string>
+    <string name="corners_auto_on">Auto-Trapez</string>
+    <string name="corners_auto_on_long">Um die Ecken von Hand zu verschieben, schalte zuerst die automatische Trapezkorrektur aus.</string>
+    <string name="mount">Position</string>
+    <string name="mount_front">Vorne</string>
+    <string name="mount_rear">Hinten</string>
+    <string name="mount_ceiling_front">Decke, vorne</string>
+    <string name="mount_ceiling_rear">Decke, hinten</string>
+
+    <string name="proj_sub">Form, Größe und Qualität des Bildes</string>
+    <string name="proj_keys">◀ ▶ ändern den Wert · OK schaltet ein oder öffnet · Zurück führt zum Menü</string>
+    <string name="group_shape">Form</string>
+    <string name="group_size">Größe</string>
+    <string name="group_picture">Bild</string>
+    <string name="auto_keystone">Automatische Trapezkorrektur</string>
+    <string name="corners_adjust">Ecken anpassen</string>
+    <string name="init_angle">Ausgangswinkel kalibrieren</string>
+    <string name="reset_keystone">Trapez zurücksetzen</string>
+    <string name="press_again">Zum Bestätigen noch einmal OK drücken</string>
+    <string name="reset_done">Trapez und Zoom zurückgesetzt.</string>
+    <string name="picture_mode">Bildmodus</string>
+    <string name="pic_standard">Standard</string>
+    <string name="pic_cinema">Kino</string>
+    <string name="pic_vivid">Lebhaft</string>
+    <string name="pic_custom">Benutzerdefiniert</string>
+    <string name="brightness">Helligkeit</string>
+    <string name="contrast">Kontrast</string>
+    <string name="saturation">Sättigung</string>
+    <string name="hue">Farbton</string>
+    <string name="sharpness">Schärfe</string>
+    <string name="angle_running">Kalibrierung läuft: Projektor nicht bewegen…</string>
+    <string name="angle_done">Winkel kalibriert. Diese Neigung gilt jetzt als gerade.</string>
+    <string name="angle_failed">Der Winkel konnte auf diesem Projektor nicht kalibriert werden.</string>
+
+    <string name="help_mount">Wo der Projektor im Verhältnis zur Wand steht. Steht er hinter einer durchscheinenden Leinwand oder hängt er an der Decke, wähle diese Position: Das Bild wird gedreht oder gespiegelt, damit es richtig herum erscheint.</string>
+    <string name="help_auto_keystone">Richtet das Bild von selbst gerade, wenn der Projektor nach oben oder unten geneigt ist, damit es rechteckig aussieht. Nach dem Einschalten verfeinern ↑ ↓ die Korrektur, bis du Zurück drückst. Schalte sie aus, wenn du die Ecken lieber von Hand anpasst.</string>
+    <string name="help_corners">Verschiebe jede Ecke des Bildes einzeln, bis es auf die Wand oder die Leinwand passt. OK wechselt die Ecke, die Pfeile verschieben sie und Zurück speichert. Die automatische Trapezkorrektur muss aus sein.</string>
+    <string name="help_init_angle">Stelle den Projektor auf eine waagerechte Fläche, gerade auf die Wand gerichtet, und drücke OK. Diese Neigung gilt dann für die automatische Trapezkorrektur als gerade. Während der Kalibrierung nicht bewegen.</string>
+    <string name="help_reset">Entfernt alle Eckenkorrekturen und den Zoom und lässt das Bild so, wie es aus dem Objektiv kommt.</string>
+    <string name="help_zoom">Macht das Bild kleiner, ohne den Projektor zu bewegen, und behält die Form bei. Praktisch, wenn es über die Leinwand oder die Wand hinausragt.</string>
+    <string name="help_picture_mode">Standard für jeden Tag, Kino mit sanfteren Farben für den Abend und Lebhaft mit mehr Farbe und Kontrast. Wenn du Helligkeit oder Farbe von Hand änderst, wechselt er zu Benutzerdefiniert.</string>
+    <string name="help_brightness">Wie hell das Bild ist. In einem dunklen Raum schont eine geringere Helligkeit die Augen.</string>
+    <string name="help_contrast">Der Unterschied zwischen hellen und dunklen Bereichen.</string>
+    <string name="help_saturation">Wie kräftig die Farben sind. Ganz unten ist das Bild schwarz-weiß.</string>
+    <string name="help_hue">Verschiebt alle Farben in Richtung Grün oder Magenta. Bleibt meistens in der Mitte.</string>
+    <string name="help_sharpness">Wie scharf die Kanten aussehen. Zu viel Schärfe macht Bildrauschen sichtbar.</string>
+
+    <string name="set_sub">Verbindungen, Bildschirm, System und FreeLumenOS</string>
+    <string name="group_connections">Verbindungen</string>
+    <string name="group_screen_power">Bildschirm und Energie</string>
+    <string name="group_system">System</string>
+    <string name="screen_off">Bildschirm-Ruhezustand</string>
+    <string name="sleep_timer">Ausschalttimer</string>
+    <string name="key_sounds">Tastenton der Fernbedienung</string>
+    <string name="app_language">Sprache von FreeLumenOS</string>
+    <string name="language">Sprache von Android</string>
+    <string name="date_time">Datum und Uhrzeit</string>
+    <string name="keyboard">Tastatur</string>
+    <string name="android_settings">Alle Android-Einstellungen</string>
+    <string name="factory_reset">Auf Werkseinstellungen zurücksetzen</string>
+    <string name="check_updates">Nach Updates suchen</string>
+    <string name="device_info">Projektor-Informationen</string>
+    <string name="dev_options">Entwickleroptionen</string>
+    <string name="never">Nie</string>
+    <string name="off">Aus</string>
+    <string name="minutes">%1$d Min.</string>
+    <string name="sleep_in">in %1$d Min.</string>
+
+    <string name="help_wifi">Das Netzwerk, mit dem der Projektor verbunden ist. Drücke OK, um das Netzwerk zu wechseln, die IP-Adresse zu sehen oder ein neues zu verbinden.</string>
+    <string name="help_bluetooth">Kopple eine Fernbedienung, Kopfhörer, einen Lautsprecher oder eine Tastatur. Versetze das Zubehör in den Kopplungsmodus, bevor du OK drückst.</string>
+    <string name="help_screen_off">Wie lange ohne Tastendruck, bis sich das Bild von selbst ausschaltet. Während ein Video läuft, zählt die Zeit nicht.</string>
+    <string name="help_sleep_timer">Schaltet den Projektor nach der gewählten Zeit aus, zum Beispiel um beim Film einzuschlafen. Eine Minute vorher erscheint ein Hinweis: Drücke OK, um abzubrechen.</string>
+    <string name="help_key_sounds">Ein leises Klicken bei jedem Tastendruck auf der Fernbedienung.</string>
+    <string name="help_app_language">Die Sprache von FreeLumenOS: Englisch, Spanisch, Deutsch oder Französisch. Deine Wahl bleibt erhalten, auch nach einem Neustart oder Update.</string>
+    <string name="help_language">Die Sprache von Android und den Apps. FreeLumenOS hat direkt darüber eine eigene Einstellung.</string>
+    <string name="help_date_time">Die Uhrzeit wird automatisch über das Internet gestellt. Hier kannst du die Zeitzone oder das 24-Stunden-Format ändern.</string>
+    <string name="help_keyboard">Die Bildschirmtastatur zum Tippen mit der Fernbedienung.</string>
+    <string name="help_android_settings">Alle Android-TV-Einstellungen: Apps, Speicher, Bedienungshilfen, Entwickleroptionen…</string>
+    <string name="help_factory_reset">Löscht alles auf dem Projektor und versetzt ihn in den Auslieferungszustand, mit dem Original-Launcher. Android fragt vorher nach.</string>
+    <string name="help_check_updates">FreeLumenOS aktualisiert sich alle paar Stunden selbst über GitHub. Drücke OK, um jetzt zu prüfen.</string>
+    <string name="help_device_info">Wird geladen…</string>
+
+    <string name="group_developer">Entwicklung</string>
+    <string name="adb_wifi">ADB über WLAN</string>
+    <string name="adb_pair">Computer koppeln</string>
+    <string name="help_adb_wifi">Drahtloses Debugging, um den Projektor vom Computer aus zu steuern (installieren, sichern, aufräumen). Nur bereits mit Code gekoppelte Computer können sich verbinden, es kann also eingeschaltet bleiben. Android schaltet es beim Neustart aus; FreeLumenOS schaltet es selbst wieder ein, wenn du es aktiviert lässt.</string>
+    <string name="help_adb_pair">Öffnet die Android-Entwickleroptionen. Gehe zu Drahtloses Debugging → Gerät mit Kopplungscode koppeln und gib am Computer ein: adb pair IP:Port Code.</string>
+
+    <string name="info_chip">Chip</string>
+    <string name="info_resolution">Auflösung</string>
+    <string name="info_memory">Arbeitsspeicher</string>
+    <string name="info_storage">Speicherplatz</string>
+    <string name="info_mac">WLAN-MAC</string>
+    <string name="info_serial">Seriennummer</string>
+    <string name="info_free_of">%1$s frei von %2$s</string>
+
+    <string name="power_title">Was möchtest du tun?</string>
+    <string name="power_off">Ausschalten</string>
+    <string name="power_off_sub">Komplett</string>
+    <string name="power_reboot">Neu starten</string>
+    <string name="power_reboot_sub">Aus und wieder an</string>
+    <string name="power_sleep">Standby</string>
+    <string name="power_sleep_sub">Licht und Ton aus</string>
+    <string name="sleep_title">Der Projektor schaltet sich gleich aus</string>
+    <string name="sleep_count">Ausschalttimer: noch %1$d Sekunden</string>
+    <string name="sleep_cancel_hint">Drücke OK, um weiterzuschauen</string>
+
+    <string name="update_checking">Suche nach Updates…</string>
+    <string name="update_none">Du hast bereits die neueste Version von FreeLumenOS.</string>
+    <string name="update_failed">Prüfung nicht möglich. Besteht eine Internetverbindung?</string>
+    <string name="update_downloading">FreeLumenOS %1$s wird heruntergeladen…</string>
+    <string name="update_installing">FreeLumenOS %1$s wird installiert. Der Startbildschirm startet von selbst neu.</string>
+    <string name="update_bad_hash">Das heruntergeladene Update stimmt nicht mit dem auf GitHub überein. Es wurde nicht installiert.</string>
+
+    <string name="corner_lt">Ecke oben links</string>
+    <string name="corner_rt">Ecke oben rechts</string>
+    <string name="corner_rb">Ecke unten rechts</string>
+    <string name="corner_lb">Ecke unten links</string>
+    <string name="corner_help">Pfeile: Ecke verschieben · OK: nächste Ecke · Zurück: speichern</string>
+    <string name="corner_value">horizontal %1$d · vertikal %2$d</string>
+
+    <string name="cannot_open">%1$s kann nicht geöffnet werden</string>
+</resources>

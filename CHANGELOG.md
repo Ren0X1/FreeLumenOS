@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0.f0]
+
+### 🌍 English, Spanish, German and French
+- 🌍 **FreeLumenOS speaks four languages**, in this order: English (default), Español, Deutsch, Français. Change it in **Settings → FreeLumenOS language**; the choice is kept across restarts and updates, and is separate from Android's own language.
+- 📅 Dates, greetings and every screen (Home, Apps, Inputs, Projector, Settings, power menu, sleep timer notice, update notices) follow the chosen language.
+- ✅ **`tools/check_strings.py`** checks that every language has every text with matching placeholders, and that every text the code uses exists; `build_launcher.py` runs it, so a missing translation stops the build (also in CI).
+
 ## [1.4.1.f0]
 
 ### 🌙 Standby that works on this projector, and the remote's mouse mode

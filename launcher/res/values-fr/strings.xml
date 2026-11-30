@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Français -->
+<resources>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_inputs">Entrées</string>
+    <string name="nav_projector">Projecteur</string>
+    <string name="nav_settings">Réglages</string>
+
+    <string name="morning">Bonjour</string>
+    <string name="afternoon">Bon après-midi</string>
+    <string name="night">Bonsoir</string>
+
+    <string name="your_apps">Tes apps</string>
+    <string name="inputs">Entrées</string>
+    <string name="projector">Projecteur</string>
+    <string name="apps_title">Apps</string>
+    <string name="apps_count">%1$d installées</string>
+    <string name="inputs_sub">Ce qui arrive par câble ou par le réseau</string>
+    <string name="name_clearmemory">Libérer la mémoire</string>
+    <string name="name_files">Fichiers</string>
+
+    <string name="wifi_off">Pas de Wi-Fi</string>
+    <string name="ethernet">Câble</string>
+
+    <string name="hdmi_sub">Console, PC, décodeur…</string>
+    <string name="usb_none">Aucune clé connectée</string>
+    <string name="cast">Recopie d\'écran</string>
+    <string name="cast_sub">Depuis ton téléphone ou ton PC</string>
+
+    <string name="keystone">Trapèze</string>
+    <string name="zoom">Zoom</string>
+    <string name="picture">Image</string>
+    <string name="automatic">Automatique</string>
+    <string name="manual">Manuel</string>
+    <string name="corners">Coins</string>
+    <string name="corners_set">Ajustés</string>
+    <string name="corners_none">Non ajustés</string>
+    <string name="corners_auto_on">Trapèze auto</string>
+    <string name="corners_auto_on_long">Pour déplacer les coins à la main, désactive d\'abord la correction automatique du trapèze.</string>
+    <string name="mount">Position</string>
+    <string name="mount_front">Avant</string>
+    <string name="mount_rear">Arrière</string>
+    <string name="mount_ceiling_front">Plafond, avant</string>
+    <string name="mount_ceiling_rear">Plafond, arrière</string>
+
+    <string name="proj_sub">Forme, taille et qualité de l\'image</string>
+    <string name="proj_keys">◀ ▶ changent la valeur · OK active ou ouvre · Retour revient au menu</string>
+    <string name="group_shape">Forme</string>
+    <string name="group_size">Taille</string>
+    <string name="group_picture">Image</string>
+    <string name="auto_keystone">Trapèze automatique</string>
+    <string name="corners_adjust">Ajuster les coins</string>
+    <string name="init_angle">Calibrer l\'angle initial</string>
+    <string name="reset_keystone">Réinitialiser le trapèze</string>
+    <string name="press_again">Appuie de nouveau sur OK pour confirmer</string>
+    <string name="reset_done">Trapèze et zoom réinitialisés.</string>
+    <string name="picture_mode">Mode d\'image</string>
+    <string name="pic_standard">Standard</string>
+    <string name="pic_cinema">Cinéma</string>
+    <string name="pic_vivid">Éclatant</string>
+    <string name="pic_custom">Personnalisé</string>
+    <string name="brightness">Luminosité</string>
+    <string name="contrast">Contraste</string>
+    <string name="saturation">Saturation</string>
+    <string name="hue">Teinte</string>
+    <string name="sharpness">Netteté</string>
+    <string name="angle_running">Calibrage : ne bouge pas le projecteur…</string>
+    <string name="angle_done">Angle calibré. Cette inclinaison compte désormais comme droite.</string>
+    <string name="angle_failed">Impossible de calibrer l\'angle sur ce projecteur.</string>
+
+    <string name="help_mount">L\'emplacement du projecteur par rapport au mur. S\'il est derrière un écran translucide ou suspendu au plafond, choisis cette position : l\'image est retournée ou inversée pour s\'afficher dans le bon sens.</string>
+    <string name="help_auto_keystone">Redresse l\'image tout seul quand le projecteur est incliné vers le haut ou vers le bas, pour qu\'elle soit rectangulaire. Une fois activé, ↑ ↓ affinent la correction jusqu\'à ce que tu appuies sur Retour. Désactive-le si tu préfères ajuster les coins à la main.</string>
+    <string name="help_corners">Déplace chaque coin de l\'image séparément jusqu\'à ce qu\'elle s\'ajuste au mur ou à l\'écran. OK change de coin, les flèches le déplacent et Retour enregistre. Le trapèze automatique doit être désactivé.</string>
+    <string name="help_init_angle">Pose le projecteur sur une surface plane, face au mur, et appuie sur OK. Cette inclinaison devient la référence « droite » pour le trapèze automatique. Ne le bouge pas pendant le calibrage.</string>
+    <string name="help_reset">Supprime toutes les corrections des coins et le zoom, et laisse l\'image telle qu\'elle sort de l\'objectif.</string>
+    <string name="help_zoom">Réduit l\'image sans bouger le projecteur, en gardant sa forme. Pratique si elle dépasse de l\'écran ou du mur.</string>
+    <string name="help_picture_mode">Standard pour tous les jours, Cinéma avec des couleurs plus douces pour le soir, et Éclatant avec plus de couleur et de contraste. Si tu changes la luminosité ou la couleur à la main, il passe en Personnalisé.</string>
+    <string name="help_brightness">La clarté de l\'image. Dans une pièce sombre, la baisser fatigue moins les yeux.</string>
+    <string name="help_contrast">La différence entre les zones claires et les zones sombres.</string>
+    <string name="help_saturation">L\'intensité des couleurs. Au minimum, l\'image est en noir et blanc.</string>
+    <string name="help_hue">Décale toutes les couleurs vers le vert ou vers le magenta. On la laisse généralement au milieu.</string>
+    <string name="help_sharpness">La netteté des contours. Trop de netteté fait apparaître le bruit.</string>
+
+    <string name="set_sub">Connexions, écran, système et FreeLumenOS</string>
+    <string name="group_connections">Connexions</string>
+    <string name="group_screen_power">Écran et énergie</string>
+    <string name="group_system">Système</string>
+    <string name="screen_off">Mise en veille de l\'écran</string>
+    <string name="sleep_timer">Arrêt programmé</string>
+    <string name="key_sounds">Son des touches de la télécommande</string>
+    <string name="app_language">Langue de FreeLumenOS</string>
+    <string name="language">Langue d\'Android</string>
+    <string name="date_time">Date et heure</string>
+    <string name="keyboard">Clavier</string>
+    <string name="android_settings">Tous les réglages d\'Android</string>
+    <string name="factory_reset">Rétablir la configuration d\'usine</string>
+    <string name="check_updates">Rechercher des mises à jour</string>
+    <string name="device_info">Informations du projecteur</string>
+    <string name="dev_options">Options pour les développeurs</string>
+    <string name="never">Jamais</string>
+    <string name="off">Désactivé</string>
+    <string name="minutes">%1$d min</string>
+    <string name="sleep_in">dans %1$d min</string>
+
+    <string name="help_wifi">Le réseau auquel le projecteur est connecté. Appuie sur OK pour changer de réseau, voir l\'adresse IP ou en rejoindre un nouveau.</string>
+    <string name="help_bluetooth">Associe une télécommande, un casque, une enceinte ou un clavier. Mets l\'accessoire en mode association avant d\'appuyer sur OK.</string>
+    <string name="help_screen_off">Le temps sans toucher la télécommande avant que l\'image s\'éteigne d\'elle-même. Pendant une vidéo, le temps ne compte pas.</string>
+    <string name="help_sleep_timer">Éteint le projecteur après le temps choisi, par exemple pour t\'endormir devant un film. Une minute avant, un avis apparaît : appuie sur OK pour l\'annuler.</string>
+    <string name="help_key_sounds">Un léger clic à chaque appui sur une touche de la télécommande.</string>
+    <string name="help_app_language">La langue de FreeLumenOS : anglais, espagnol, allemand ou français. Ton choix est conservé, même après un redémarrage ou une mise à jour.</string>
+    <string name="help_language">La langue d\'Android et des apps. FreeLumenOS a son propre réglage juste au-dessus.</string>
+    <string name="help_date_time">L\'heure se règle toute seule par internet. Ici tu peux changer le fuseau horaire ou le format 24 heures.</string>
+    <string name="help_keyboard">Le clavier à l\'écran pour écrire avec la télécommande.</string>
+    <string name="help_android_settings">Tous les réglages d\'Android TV : apps, stockage, accessibilité, options pour les développeurs…</string>
+    <string name="help_factory_reset">Efface tout sur le projecteur et le remet comme à la sortie de la boîte, avec le launcher d\'origine. Android te demandera de confirmer.</string>
+    <string name="help_check_updates">FreeLumenOS se met à jour tout seul depuis GitHub toutes les quelques heures. Appuie sur OK pour vérifier maintenant.</string>
+    <string name="help_device_info">Chargement…</string>
+
+    <string name="group_developer">Développement</string>
+    <string name="adb_wifi">ADB par Wi-Fi</string>
+    <string name="adb_pair">Associer un ordinateur</string>
+    <string name="help_adb_wifi">Débogage sans fil, pour contrôler le projecteur depuis un ordinateur (installer, sauvegarder, nettoyer). Seuls les ordinateurs déjà associés avec un code peuvent se connecter, tu peux donc le laisser activé. Android le désactive au redémarrage ; FreeLumenOS le réactive tout seul si tu le laisses activé.</string>
+    <string name="help_adb_pair">Ouvre les options pour les développeurs d\'Android. Va dans Débogage sans fil → Associer l\'appareil avec un code et tape sur l\'ordinateur : adb pair IP:port code.</string>
+
+    <string name="info_chip">Puce</string>
+    <string name="info_resolution">Résolution</string>
+    <string name="info_memory">Mémoire</string>
+    <string name="info_storage">Stockage</string>
+    <string name="info_mac">MAC Wi-Fi</string>
+    <string name="info_serial">Numéro de série</string>
+    <string name="info_free_of">%1$s libres sur %2$s</string>
+
+    <string name="power_title">Que veux-tu faire ?</string>
+    <string name="power_off">Éteindre</string>
+    <string name="power_off_sub">Complètement</string>
+    <string name="power_reboot">Redémarrer</string>
+    <string name="power_reboot_sub">Éteindre et rallumer</string>
+    <string name="power_sleep">Veille</string>
+    <string name="power_sleep_sub">Lumière et son coupés</string>
+    <string name="sleep_title">Le projecteur va s\'éteindre</string>
+    <string name="sleep_count">Arrêt programmé : encore %1$d secondes</string>
+    <string name="sleep_cancel_hint">Appuie sur OK pour continuer à regarder</string>
+
+    <string name="update_checking">Recherche de mises à jour…</string>
+    <string name="update_none">Tu as déjà la dernière version de FreeLumenOS.</string>
+    <string name="update_failed">Vérification impossible. Y a-t-il une connexion internet ?</string>
+    <string name="update_downloading">Téléchargement de FreeLumenOS %1$s…</string>
+    <string name="update_installing">Installation de FreeLumenOS %1$s. L\'écran d\'accueil redémarrera tout seul.</string>
+    <string name="update_bad_hash">La mise à jour téléchargée ne correspond pas à celle de GitHub. Elle n\'a pas été installée.</string>
+
+    <string name="corner_lt">Coin supérieur gauche</string>
+    <string name="corner_rt">Coin supérieur droit</string>
+    <string name="corner_rb">Coin inférieur droit</string>
+    <string name="corner_lb">Coin inférieur gauche</string>
+    <string name="corner_help">Flèches : déplacer le coin · OK : coin suivant · Retour : enregistrer</string>
+    <string name="corner_value">horizontal %1$d · vertical %2$d</string>
+
+    <string name="cannot_open">Impossible d\'ouvrir %1$s</string>
+</resources>

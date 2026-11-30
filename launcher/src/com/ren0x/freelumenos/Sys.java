@@ -28,17 +28,17 @@ final class Sys {
     private static final String TAG = "FreeLumenSys";
     private static final String TV = "com.android.tv.settings";
 
-    static void wifi(Context c)      { tv(c, ".connectivity.NetworkActivity", "Wi-Fi"); }
-    static void bluetooth(Context c) { tv(c, ".accessories.AddAccessoryActivity", "Bluetooth"); }
-    static void language(Context c)  { tv(c, ".system.LanguageActivity", "Idioma"); }
-    static void dateTime(Context c)  { tv(c, ".system.DateTimeActivity", "Fecha y hora"); }
-    static void keyboard(Context c)  { tv(c, ".inputmethod.KeyboardActivity", "Teclado"); }
-    static void about(Context c)     { tv(c, ".about.AboutActivity", "Información"); }
-    static void factoryReset(Context c) { tv(c, ".oemlink.FactoryResetActivity", "Restablecer"); }
-    static void android(Context c)   { tv(c, ".MainSettings", "Ajustes de Android"); }
+    static void wifi(Context c)      { tv(c, ".connectivity.NetworkActivity", R.string.wifi_generic); }
+    static void bluetooth(Context c) { tv(c, ".accessories.AddAccessoryActivity", R.string.bluetooth); }
+    static void language(Context c)  { tv(c, ".system.LanguageActivity", R.string.language); }
+    static void dateTime(Context c)  { tv(c, ".system.DateTimeActivity", R.string.date_time); }
+    static void keyboard(Context c)  { tv(c, ".inputmethod.KeyboardActivity", R.string.keyboard); }
+    static void about(Context c)     { tv(c, ".about.AboutActivity", R.string.device_info); }
+    static void factoryReset(Context c) { tv(c, ".oemlink.FactoryResetActivity", R.string.factory_reset); }
+    static void android(Context c)   { tv(c, ".MainSettings", R.string.android_settings); }
 
-    private static void tv(Context c, String cls, String what) {
-        Stock.start(c, new Intent().setComponent(new ComponentName(TV, TV + cls)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), what);
+    private static void tv(Context c, String cls, int what) {
+        Stock.start(c, new Intent().setComponent(new ComponentName(TV, TV + cls)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), c.getString(what));
     }
 
     // ---------------------------------------------------------------- sonido de teclas
