@@ -1,0 +1,134 @@
+# 🔆 FreeLumenOS
+
+![Android 14](https://img.shields.io/badge/Android-14-3DDC84?style=flat-square&logo=android&logoColor=white) ![Java](https://img.shields.io/badge/Java-launcher-ED8B00?style=flat-square&logo=openjdk&logoColor=white) ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white) ![ADB](https://img.shields.io/badge/ADB-wireless%20debugging-34A853?style=flat-square&logo=android&logoColor=white) ![No Gradle](https://img.shields.io/badge/build-aapt2%20%2B%20d8%2C%20no%20Gradle-4D4D4D?style=flat-square) ![Allwinner H713](https://img.shields.io/badge/tested%20on-Allwinner%20H713%20projector-FFC65C?style=flat-square)
+
+> **Your cheap Chinese projector, without the Chinese telemetry.** A clean home screen that keeps every projector feature (HDMI, USB, keystone, focus, zoom, picture, power) and drops the stock launcher's Baidu tracking. Sibling of [LiquidTVOS](https://github.com/Ren0X1/LiquidTVOS). 🇪🇸 The interface is in Spanish.
+
+![FreeLumenOS home](docs/screenshots/home.png)
+
+| 🔲 Apps | 🗑️ The stock launcher it replaces |
+|---|---|
+| ![Apps](docs/screenshots/apps.png) | ![MagCubic OS](docs/screenshots/stock-magcubic.png) |
+
+---
+
+## 🕵️ Why
+
+The stock launcher (**MagCubic OS**, `com.htc.magcubicos`) runs as a system app and, decompiled, does this on every start:
+
+| What | Where it goes | What it sends |
+|------|---------------|---------------|
+| **Baidu Mobile Statistics** (`StatService.autoTrace`) | `hmma.baidu.com`, `dxp.baidu.com` | Screens used, crashes, a device ID; its config turns on GPS, cell and Wi-Fi location |
+| **"aodintech" app store** | `store-api.aodintech.com` (plain HTTP) | Your network **MAC address** as the device ID, model, firmware version |
+
+The code is shown in [`design/telemetria.html`](design/telemetria.html). FreeLumenOS has no analytics and talks to none of these servers.
+
+## 🔑 How it can replace a system app
+
+These projectors' firmware is signed with the **public AOSP platform test key** (certificate SHA-256 `c8a2e9bc…2ab8`, the sample key from the Android source tree). An APK signed with that key and declaring `android.uid.system` runs as a system app — exactly like MagCubic — so it can drive the same projector properties (`persist.sys.tpryauto`, `persist.sys.vafocus`, `persist.sys.zoom.value`, `persist.htc.keystone.*`…). `tools/setup.py` downloads the key from `android.googlesource.com` and checks its fingerprint before using it. Nothing is rooted and nothing in the firmware is changed.
+
+## 🗺️ Status
+
+| Phase | What | |
+|-------|------|---|
+| 1 | Prove a platform-signed app runs as system | ✅ |
+| 2 | Home screen: apps, inputs (HDMI, USB, screen mirroring), projector shortcuts, all-apps grid | ✅ this release |
+| 3 | Own projector screens (keystone, focus, zoom, picture, power, boot options) replacing MagCubic's | ⏳ |
+| 4 | Debloat the Chinese services and retire MagCubic | ⏳ |
+
+Until phase 4, **MagCubic stays installed and enabled** as a fallback, and the projector shortcuts open its screens.
+
+---
+
+## ✅ Will it work on my projector?
+
+Built and tested on an **Allwinner H713** projector (`sun50iw15p1`, sold as HY300-style / MagCubic) that reports itself as **ADT-3**, Android 14, 1 GB RAM, 1280×720. Check yours:
+
+```bash
+python tools/tv.py getprop ro.build.fingerprint     # ADT-3/adt3/adt3:14/Projector...
+python tools/tv.py pm path com.htc.magcubicos       # the stock launcher is there
+```
+
+The platform key is the real test: if `pm install` of FreeLumenOS answers `INSTALL_FAILED_SHARED_USER_INCOMPATIBLE`, your firmware uses a private key and this cannot work.
+
+## 🚀 Quick start
+
+### 1️⃣ Open ADB on the projector
+These projectors have no USB debugging cable and no Wireless debugging switch in their menus.
+1. **Settings → About → press OK on "Build" 7 times** to unlock developer options.
+2. Install [**HY300 ADB Opener**](https://github.com/MUSTARDWOLF3/hy300-adb-opener) on the projector (it turns on Wireless debugging; its source is ~150 lines, read it). The projector's own "Upload APK from phone" page is the easy way to copy the APK over.
+3. The projector shows **"Pair with device"** with a **code** and an **IP:port**. From the computer:
+   ```bash
+   platform-tools/adb pair <ip>:<pairing port> <code>
+   platform-tools/adb mdns services     # the _adb-tls-connect line gives the port (5555 here)
+   ```
+
+> ⚠️ Wireless debugging switches off whenever the projector's Wi-Fi drops: do the whole session in one go.
+
+### 2️⃣ Tools on the computer
+You need **Python 3.9+** and a **JDK 17+** (`winget install Python.Python.3.13 EclipseAdoptium.Temurin.21.JDK` on Windows).
+```bash
+git clone https://github.com/Ren0X1/FreeLumenOS.git
+cd FreeLumenOS
+python tools/setup.py                 # adb + Android SDK + platform key
+cp local.example.json local.json      # put the projector's IP in it
+python tools/tv.py getprop ro.build.version.sdk   # 34 = Android 14
+```
+
+### 3️⃣ Back up, build, install
+```bash
+python tools/backup.py                # packages, settings, projector properties -> backup/<date>/
+python tools/build_launcher.py        # build, install, set as Home
+```
+Press **Home** on the remote. 🎉
+
+> 📦 Rather not build? Every [release](https://github.com/Ren0X1/FreeLumenOS/releases) has the APK: push it and `pm install -r` it from `adb shell`, then `cmd package set-home-activity com.ren0x.freelumenos/.HomeActivity`.
+
+## 🎮 Using it
+
+| Remote | |
+|--------|---|
+| ⬆️⬇️ | Exactly one row |
+| ⬅️ on the first column | Back to the side menu |
+| 🆗 | Open |
+| ↩️ **Back** | To the side menu, then to Inicio |
+| 🏠 **Home** | Inicio, first app |
+
+| Where | What |
+|-------|------|
+| **Inicio** | Wi-Fi, Bluetooth and power at the top · your apps · HDMI, USB, screen mirroring · keystone, focus, zoom, picture, power mode |
+| **Apps** | Every app, alphabetically (the stock AppStore is just one more app; Play Store is the main store) |
+| **Entradas** | HDMI, USB, screen mirroring |
+| **Proyector** / **Ajustes** | The projector's settings (MagCubic's screens until phase 3) |
+
+Dock apps and hidden apps: `launcher/res/values/config.xml`.
+
+**🔄 Updates itself.** While the home screen is open it checks this repo's latest [release](https://github.com/Ren0X1/FreeLumenOS/releases) at most every 6 hours. A newer APK is downloaded, checked against the SHA-256 GitHub publishes for it, and installed without a prompt (it is a system app); the home screen restarts on the new version. Nothing else is ever downloaded.
+
+## 🧯 Undoing it
+```bash
+python tools/tv.py cmd package set-home-activity com.htc.magcubicos/.activity.MainActivity
+python tools/tv.py pm uninstall com.ren0x.freelumenos
+```
+Then switch Wireless debugging off and check with `python tools/adb-closed.py <ip> <port>`.
+
+## 📁 Layout
+```
+FreeLumenOS/
+├── launcher/                       # 🔆 the home screen app (Java, no AndroidX)
+│   ├── AndroidManifest.xml         #    sharedUserId android.uid.system
+│   ├── src/com/ren0x/freelumenos/
+│   │   ├── HomeActivity.java       #    side menu, pages, deterministic remote
+│   │   ├── Tile.java               #    anything the remote can select
+│   │   ├── Stock.java              #    HDMI, USB, projector screens, system properties
+│   │   └── Ui.java                 #    sizes (designed at 1280x720), colours, Outfit font
+│   └── res/values/config.xml       #    dock apps, hidden apps, renamed apps
+├── tools/                          # 🧰 setup, backup, build_launcher, tv, adb-closed
+├── design/                         # 🎨 mockups and the telemetry write-up
+└── .github/workflows/release.yml   # 📦 version, tag, release and APK on every push
+```
+
+## 📸 Credits
+Font: [Outfit](https://github.com/Outfitio/Outfit-Fonts) (SIL OFL 1.1). ADB opener: [MUSTARDWOLF3/hy300-adb-opener](https://github.com/MUSTARDWOLF3/hy300-adb-opener).
+
+> 🛠️ **FreeLumenOS** by [Ren0X1](https://github.com/Ren0X1).

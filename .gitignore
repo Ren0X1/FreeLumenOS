@@ -1,0 +1,25 @@
+# Datos de tu proyector y tu casa: nunca al repo
+local.json
+backup/
+debloat/disabled.txt
+shots/*.png
+shots/index.html
+
+# Herramientas descargadas por tools/setup.py
+platform-tools/
+android-sdk/
+download.zip
+
+# Clave de plataforma AOSP (pública, pero se descarga en cada máquina con tools/setup.py)
+keys/
+
+# Generado al compilar
+launcher/build/
+*.apk
+*.keystore
+*.jks
+
+# Herramientas del editor
+.claude/
+__pycache__/
+*.pyc

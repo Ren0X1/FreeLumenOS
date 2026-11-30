@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Apps de la fila "Tus apps" en Inicio, en este orden. Las que no estén instaladas se saltan. -->
+    <string-array name="dock_packages">
+        <item>com.google.android.youtube.tv</item>
+        <item>com.netflix.ninja</item>
+        <item>com.disney.disneyplus</item>
+        <item>com.amazon.amazonvideo.livingroom</item>
+        <item>com.wbd.stream</item>
+        <item>tv.twitch.android.app</item>
+        <item>com.android.vending</item>
+    </string-array>
+    <integer name="dock_size">5</integer>
+
+    <!-- Nombres propios para apps de fábrica mal traducidas: paquete|nombre -->
+    <string-array name="label_overrides">
+        <item>com.htc.clearmemory|Liberar memoria</item>
+        <item>com.htc.storeos|AppStore</item>
+        <item>com.android.documentsui|Archivos</item>
+    </string-array>
+
+    <!-- Nunca se muestran en Apps: el sistema, el menú de fábrica y lo que ya tiene su sitio en Entradas -->
+    <string-array name="hidden_packages">
+        <item>com.ren0x.freelumenos</item>
+        <item>com.htc.magcubicos</item>
+        <item>com.softwinner.tv.factorymenu</item>
+        <item>com.softwinner.awsource</item>
+        <item>com.htc.htcotaupdate</item>
+        <item>com.android.tv.settings</item>
+        <item>com.hisilicon.explorer</item>
+        <item>com.htc.samescreen</item>
+        <item>com.softwinner.miracastReceiver</item>
+    </string-array>
+</resources>

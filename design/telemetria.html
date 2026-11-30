@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telemetría de MagCubic</title>
+<style>
+  :root { --bg:#0e1116; --card:#161b22; --line:#2a313c; --fg:#e6edf3; --muted:#8b949e; --red:#ff7b72; --amber:#e3b341; --blue:#79c0ff; --green:#7ee787; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:32px 16px 64px; }
+  main { max-width:980px; margin:0 auto; }
+  h1 { font-size:28px; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 28px; }
+  h2 { font-size:19px; margin:36px 0 10px; display:flex; gap:10px; align-items:center; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:99px; font-weight:600; }
+  .tag.red { background:#3d1a1a; color:var(--red); } .tag.amber { background:#3a2f12; color:var(--amber); }
+  p { margin:8px 0; }
+  .file { font:12px ui-monospace, Consolas, monospace; color:var(--muted); margin:14px 0 4px; }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; font:13px/1.5 ui-monospace, Consolas, monospace; margin:0; }
+  .k { color:var(--red); } .s { color:var(--blue); } .c { color:var(--muted); } .hl { background:#3d1a1a; border-radius:3px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:14px; }
+  td, th { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  code { font:13px ui-monospace, Consolas, monospace; background:var(--card); padding:1px 5px; border-radius:4px; }
+  .verdict { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--green); border-radius:10px; padding:14px 18px; margin-top:32px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>📡 Telemetría del launcher MagCubic OS 1.0.13</h1>
+  <p class="lead">Código real, descompilado con jadx de <code>/product/app/MagcubicOS/MagcubicOS.apk</code> de tu proyector. Corre como app de sistema (uid 1000).</p>
+
+  <h2>1 · Baidu Mobile Statistics <span class="tag red">telemetría china</span></h2>
+  <p>Se arranca en cuanto se abre el launcher, es decir, en cada encendido. Es un SDK de analítica de Baidu: registra qué pantallas abres, cuánto tiempo y los errores, y lo envía a servidores de Baidu.</p>
+  <div class="file">sources/com/htc/magcubicos/MyApplication.java · onCreate()</div>
+<pre>            initWallpaperData();
+            initAppsBg();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        <span class="hl">StatService.autoTrace(this, true, false);</span>   <span class="c">// ← arranca el rastreo automático de Baidu</span>
+    }</pre>
+
+  <div class="file">resources/AndroidManifest.xml · configuración del SDK</div>
+<pre>&lt;meta-data android:name=<span class="s">"BaiduMobAd_STAT_ID"</span>        android:value=<span class="s">"db7043ef7f"</span>/&gt;  <span class="c">← ID de la cuenta del fabricante</span>
+&lt;meta-data android:name=<span class="s">"BaiduMobAd_CHANNEL"</span>        android:value=<span class="s">"MagcubicOS"</span>/&gt;
+&lt;meta-data android:name=<span class="s">"BaiduMobAd_EXCEPTION_LOG"</span>  android:value=<span class="s">"true"</span>/&gt;        <span class="c">← envía los fallos</span>
+&lt;meta-data android:name=<span class="s">"BaiduMobAd_SEND_STRATEGY"</span>  android:value=<span class="s">"APP_START"</span>/&gt;   <span class="c">← envía en cada arranque</span>
+&lt;meta-data android:name=<span class="s">"BaiduMobAd_ONLY_WIFI"</span>      android:value=<span class="s">"false"</span>/&gt;
+<span class="hl">&lt;meta-data android:name=<span class="s">"BaiduMobAd_CELL_LOCATION"</span>  android:value=<span class="s">"true"</span>/&gt;</span>        <span class="c">← ubicación por red móvil</span>
+<span class="hl">&lt;meta-data android:name=<span class="s">"BaiduMobAd_GPS_LOCATION"</span>   android:value=<span class="s">"true"</span>/&gt;</span>        <span class="c">← ubicación por GPS</span>
+<span class="hl">&lt;meta-data android:name=<span class="s">"BaiduMobAd_WIFI_LOCATION"</span>  android:value=<span class="s">"true"</span>/&gt;</span>        <span class="c">← ubicación por redes Wi-Fi cercanas</span></pre>
+
+  <div class="file">sources/com/baidu/mobstat/* · servidores a los que envía</div>
+<pre>https://hmma.baidu.com/app.gif
+https://hmma.baidu.com/auto.gif
+https://dxp.baidu.com/autoTracker
+https://dxp.baidu.com/circleConfig
+https://dxp.baidu.com/vizParser</pre>
+  <p>Identificadores que maneja el SDK (encontrados en su código): <code>cuid</code> (ID de dispositivo de Baidu), <code>android_id</code>, <code>imei</code>, <code>model</code>, datos de <code>wifi</code>.</p>
+
+  <h2>2 · Tienda "aodintech" <span class="tag amber">identifica tu aparato</span></h2>
+  <p>Cada vez que el launcher carga la fila de apps recomendadas, envía a un servidor chino la <b>MAC de tu red</b> como identificador del aparato, junto con el modelo y la versión del sistema. Va por <b>HTTP sin cifrar</b>.</p>
+  <div class="file">sources/com/htc/magcubicos/activity/MainActivity.java · líneas 712–736</div>
+<pre>        builder2.addHeader(<span class="s">"chanId"</span>, channel);
+        builder2.addHeader(<span class="s">"timestamp"</span>, strValueOf);
+        HashMap map = <span class="k">new</span> HashMap();
+        map.put(<span class="s">"chanId"</span>, channel);
+        <span class="hl">String wan0Mac = Constants.getWan0Mac();</span>          <span class="c">// ← MAC de la red del proyector</span>
+        <span class="k">if</span> (Constants.isOne(7, 1)) {
+            String strInitKey = VerifyUtil.initKey();
+            wan0Mac = VerifyUtil.encrypt(wan0Mac, strInitKey, strInitKey, VerifyUtil.AES_CBC);
+        }
+        <span class="hl">map.put(<span class="s">"deviceId"</span>, wan0Mac);</span>
+        map.put(<span class="s">"model"</span>, SystemProperties.get(<span class="s">"persist.sys.modelName"</span>, <span class="s">"project"</span>));
+        map.put(<span class="s">"sysVersion"</span>, Constants.getHtcDisplay());
+        ...
+        builder2.url(Uri.SIGN_APP_LIST_URL).post(...);</pre>
+
+  <div class="file">sources/com/htc/magcubicos/utils/Uri.java</div>
+<pre><span class="k">public static final</span> String BASE_URL         = <span class="s">"http://store-api.aodintech.com"</span>;
+<span class="k">public static final</span> String APP_LIST_URL     = <span class="s">"http://store-api.aodintech.com/app/list"</span>;
+<span class="k">public static final</span> String CHECK_UPDATE_URL = <span class="s">"http://store-api.aodintech.com/app/update/check"</span>;
+<span class="k">public static final</span> String REPORT_URL       = <span class="s">"http://store-api.aodintech.com/sign/app/install/report"</span>;  <span class="c">← informa de lo que instalas</span></pre>
+
+  <h2>Resumen</h2>
+  <table>
+    <tr><th>Qué</th><th>A dónde</th><th>Qué envía</th><th>Cuándo</th></tr>
+    <tr><td>Baidu Mobile Stats</td><td><code>hmma.baidu.com</code>, <code>dxp.baidu.com</code></td><td>Uso de pantallas, fallos, ID de dispositivo; ubicación activada en la configuración</td><td>Cada arranque del launcher</td></tr>
+    <tr><td>Tienda aodintech</td><td><code>store-api.aodintech.com</code> (HTTP)</td><td>MAC (como deviceId), modelo, versión, canal</td><td>Al cargar las apps recomendadas</td></tr>
+  </table>
+
+  <div class="verdict">
+    <b>Con FreeLumenOS:</b> nuestro launcher no lleva ningún SDK de analítica ni contacta con estos servidores. Mientras MagCubic siga instalado como respaldo (hasta la última fase), estos envíos se pueden cortar bloqueando esos dominios por DNS. En la fase final se desactiva y desaparecen del todo.
+  </div>
+  <p class="c" style="color:var(--muted);margin-top:16px;font-size:13px">Otras apps del sistema (<code>com.htc.htcotaupdate</code>, <code>com.htc.storeos</code>, <code>com.softwinner.update</code>…) se revisarán en la fase de limpieza.</p>
+</main>
+</body>
+</html>

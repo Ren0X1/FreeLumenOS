@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FreeLumenOS</string>
+    <string name="byline">by Ren0X · v%1$s</string>
+
+    <string name="nav_home">Inicio</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_inputs">Entradas</string>
+    <string name="nav_projector">Proyector</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <string name="morning">Buenos días</string>
+    <string name="afternoon">Buenas tardes</string>
+    <string name="night">Buenas noches</string>
+
+    <string name="your_apps">Tus apps</string>
+    <string name="inputs">Entradas</string>
+    <string name="projector">Proyector</string>
+    <string name="apps_title">Apps</string>
+    <string name="apps_count">%1$d instaladas</string>
+    <string name="inputs_sub">Lo que entra por cable o por la red</string>
+
+    <string name="wifi_off">Sin Wi-Fi</string>
+    <string name="wifi_generic">Wi-Fi</string>
+    <string name="ethernet">Cable</string>
+
+    <string name="hdmi">HDMI</string>
+    <string name="hdmi_sub">Consola, PC, decodificador…</string>
+    <string name="usb">USB</string>
+    <string name="usb_none">Sin memoria conectada</string>
+    <string name="cast">Duplicar pantalla</string>
+    <string name="cast_sub">Desde el móvil o el PC</string>
+
+    <string name="keystone">Trapecio</string>
+    <string name="focus">Enfoque</string>
+    <string name="zoom">Escala</string>
+    <string name="picture">Imagen</string>
+    <string name="power_mode">Energía</string>
+    <string name="automatic">Automático</string>
+    <string name="manual">Manual</string>
+    <string name="adjust">Ajustar</string>
+    <string name="zoom_none">Sin reducir</string>
+    <string name="zoom_value">Reducida %1$s</string>
+
+    <string name="cannot_open">No se puede abrir %1$s</string>
+
+    <!-- Actualizador: releases de GitHub -->
+    <string name="update_repo" translatable="false">Ren0X1/FreeLumenOS</string>
+    <string name="update_downloading">Descargando FreeLumenOS %1$s…</string>
+    <string name="update_installing">Instalando FreeLumenOS %1$s. El inicio se reiniciará solo.</string>
+    <string name="update_bad_hash">La actualización descargada no coincide con la de GitHub. No se ha instalado.</string>
+</resources>
