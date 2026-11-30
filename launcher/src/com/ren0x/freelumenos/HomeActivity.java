@@ -111,6 +111,7 @@ public class HomeActivity extends Activity {
         cp.bottomMargin = Ui.px(24);
         root.addView(content, cp);
         setContentView(root);
+        Adb.restore(this);   // Android apaga la depuración inalámbrica al reiniciar
         buildPages();
         showPage(P_HOME);
         focusContent();
@@ -773,8 +774,8 @@ public class HomeActivity extends Activity {
 
     // ------------------------------------------------------------------ Ajustes
 
-    private TextView screenOffVal, sleepVal, wifiVal;
-    private View keySoundToggle;
+    private TextView screenOffVal, sleepVal, wifiVal, adbVal;
+    private View keySoundToggle, adbToggle;
     private Tile infoTile;
 
     private Page buildSettings() {
@@ -824,6 +825,20 @@ public class HomeActivity extends Activity {
         chevron(fr);
         fr.action = () -> Sys.factoryReset(this);
 
+        list.addView(group(R.string.group_developer, true));
+        Tile adb = setting(list, p, R.string.adb_wifi, R.string.help_adb_wifi);
+        adbVal = value(adb, "");
+        adbToggle = toggle(adb);
+        adb.action = () -> {
+            Adb.set(this, !Adb.on(this));
+            // Android tarda un momento en abrir el puerto
+            adbVal.postDelayed(this::refreshSettings, 1500);
+            refreshSettings();
+        };
+        Tile pair = setting(list, p, R.string.adb_pair, R.string.help_adb_pair);
+        chevron(pair);
+        pair.action = () -> Adb.pair(this);
+
         list.addView(group(R.string.app_name, true));
         Tile up = setting(list, p, R.string.check_updates, R.string.help_check_updates);
         chevron(up);
@@ -841,6 +856,9 @@ public class HomeActivity extends Activity {
         int left = Sys.sleepLeft(this);
         sleepVal.setText("‹  " + (left <= 0 ? getString(R.string.off) : getString(R.string.sleep_in, left)) + "  ›");
         setToggle(keySoundToggle, Sys.keySounds(this));
+        setToggle(adbToggle, Adb.on(this));
+        String addr = Adb.address(this);
+        adbVal.setText(addr == null ? "" : addr + "   ");
         wifiVal.setText(networkName() + "  ›");
         infoTile.help = Sys.info(this);
         if (focused == infoTile && pages[page].helpText != null) pages[page].helpText.setText(infoTile.help);

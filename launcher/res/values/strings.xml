@@ -124,6 +124,12 @@
     <string name="help_check_updates">FreeLumenOS se actualiza solo desde GitHub cada pocas horas. Pulsa OK para comprobarlo ahora.</string>
     <string name="help_device_info">Cargando…</string>
 
+    <string name="group_developer">Desarrollo</string>
+    <string name="adb_wifi">ADB por Wi-Fi</string>
+    <string name="adb_pair">Emparejar un ordenador</string>
+    <string name="help_adb_wifi">Depuración inalámbrica para controlar el proyector desde un ordenador (instalar, hacer copias, limpiar). Solo entran los ordenadores que ya emparejaste con código, así que es seguro dejarla puesta. Android la apaga al reiniciar; FreeLumenOS la vuelve a encender sola si la dejas activada.</string>
+    <string name="help_adb_pair">Abre las opciones para desarrolladores de Android. Entra en Depuración inalámbrica → Emparejar dispositivo con código y escribe en el ordenador: adb pair IP:puerto código.</string>
+
     <string name="info_freelumen">FreeLumenOS</string>
     <string name="info_android">Android</string>
     <string name="info_chip">Chip</string>

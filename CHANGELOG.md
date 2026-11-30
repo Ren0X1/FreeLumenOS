@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0.f0]
+
+### 🔌 Built-in wireless ADB, and the debloat kit (phase 4, nothing disabled yet)
+- 🛰️ **ADB over Wi-Fi in Ajustes**: FreeLumenOS turns wireless debugging on by itself on a fixed port (5555) and again after every reboot, so HY300 ADB Opener is no longer needed. Only computers paired once with a code can connect.
+- 🤝 **Pair a computer**: opens Android's developer options, where the pairing code is.
+- 🧹 **`tools/debloat.py`** refuses anything the projector needs (Android core, remote, video inputs, keystone/focus, USB browser, factory menu); MagCubic only with `--retire-magcubic` once FreeLumenOS is Home. **`tools/restore.py`** undoes it.
+- 📋 **`profiles/magcubic-h713.txt`**: Chinese OTA, OfficeSuite, BrowseHere and Music; kept AppStore (APK upload), Google voice search, screen mirroring and Ib Player.
+- ✅ **`docs/checklist.html`**: 37 checks to run before the debloat.
+- ⚠️ Found: this firmware runs **SELinux in permissive mode** (`permissive=1`), so it does not enforce its own security policy.
+
 ## [1.2.0.f0]
 
 ### ⚙️ Own settings (phase 3b) — no MagCubic screen is used any more
