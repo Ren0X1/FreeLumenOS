@@ -1,0 +1,61 @@
+package com.ren0x.freelumenos;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.pm.PackageManager;
+
+/**
+ * El firmware guarda en propiedades del sistema qué app hace de inicio al arrancar y qué abren
+ * algunos botones especiales del mando. PhoneWindowManager (services.jar de Allwinner) las lee:
+ *
+ *   persist.sys.homePackage                       inicio al arrancar (si no, sale MagCubic aunque
+ *                                                 el rol HOME sea nuestro)
+ *   tecla 347  initPackage + initActivity         calibrar el ángulo inicial
+ *   tecla 351  initPackage + bt_class             Bluetooth
+ *   tecla 352  initPackage + wifi_class           Wi-Fi
+ *   trapecio   manualkeystone_package + _class    ajuste manual de esquinas
+ *   (la tecla 348, trapecio automático, la resuelve el sistema solo)
+ *
+ * initPackage es el paquete de las tres primeras, así que todas tienen que ser nuestras: van a
+ * alias de RemoteActivity. tools/restore.py las devuelve a MagCubic.
+ */
+final class Firmware {
+    private static final String PKG = "com.ren0x.freelumenos";
+    private static final String R_ = PKG + ".remote.";
+    private static final String[][] PROPS = {
+            {"persist.sys.homePackage", PKG},
+            {"persist.sys.initPackage", PKG},
+            {"persist.sys.initActivity", R_ + "InitAngle"},
+            {"persist.sys.bt_class", R_ + "Bluetooth"},
+            {"persist.sys.wifi_class", R_ + "Wifi"},
+            {"persist.sys.manualkeystone_package", PKG},
+            {"persist.sys.manualkeystone_class", R_ + "Keystone"},
+            {"persist.sys.settings_package", PKG},
+            {"persist.sys.settings_class", R_ + "Settings"},
+    };
+
+    /** La pantalla de inicio de MagCubic (solo ese componente; el resto de la app sigue). */
+    static final ComponentName STOCK_HOME = new ComponentName("com.htc.magcubicos", "com.htc.magcubicos.activity.MainActivity");
+
+    /** Al arrancar el inicio: el firmware nos tiene que apuntar a nosotros, no a MagCubic. */
+    static void claim(Context c) {
+        for (String[] p : PROPS) {
+            if (!p[1].equals(Stock.prop(p[0], ""))) Prop.set(p[0], p[1]);
+        }
+        // Android arranca el inicio antes de desbloquear el almacenamiento del usuario y entonces
+        // solo puede elegir apps de la partición del sistema (directBootAware no se respeta en
+        // /data). Con la pantalla de inicio de MagCubic desactivada sale un instante la de espera
+        // de Android (FallbackHome) y, al desbloquear, FreeLumenOS. La shell de ADB no puede
+        // hacer esto con apps del sistema; nosotros, con el uid de sistema, sí.
+        try {
+            PackageManager pm = c.getPackageManager();
+            if (pm.getComponentEnabledSetting(STOCK_HOME) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+                pm.setComponentEnabledSetting(STOCK_HOME, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            }
+        } catch (Exception e) {
+            android.util.Log.w("FreeLumenFirmware", "disable stock home", e);
+        }
+    }
+
+    private Firmware() {}
+}

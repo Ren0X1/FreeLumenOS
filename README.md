@@ -66,6 +66,8 @@ These projectors have no USB debugging cable and no Wireless debugging switch in
 
 > ⚠️ Wireless debugging switches off whenever the projector's Wi-Fi drops: do the whole session in one go.
 
+> ✅ You only need the opener once. FreeLumenOS keeps ADB on by itself on the fixed port 5555 (**Ajustes → ADB por Wi-Fi**, back on after every reboot), and **Ajustes → Emparejar un ordenador** shows the pairing code for a new computer. Uninstall the opener afterwards: `python tools/tv.py pm uninstall com.lucca.hy300adb`.
+
 ### 2️⃣ Tools on the computer
 You need **Python 3.9+** and a **JDK 17+** (`winget install Python.Python.3.13 EclipseAdoptium.Temurin.21.JDK` on Windows).
 ```bash
@@ -81,7 +83,7 @@ python tools/tv.py getprop ro.build.version.sdk   # 34 = Android 14
 python tools/backup.py                # packages, settings, projector properties -> backup/<date>/
 python tools/build_launcher.py        # build, install, set as Home
 ```
-Press **Home** on the remote. 🎉
+Press **Home** on the remote. 🎉 From now on the projector boots straight into FreeLumenOS: Android's own waiting screen shows for a moment while the projector unlocks, then FreeLumenOS opens (MagCubic's home screen component is disabled; MagCubic itself stays as a fallback until the debloat).
 
 > 📦 Rather not build? Every [release](https://github.com/Ren0X1/FreeLumenOS/releases) has the APK: push it and `pm install -r` it from `adb shell`, then `cmd package set-home-activity com.ren0x.freelumenos/.HomeActivity`.
 
@@ -112,9 +114,11 @@ Dock apps and hidden apps: `launcher/res/values/config.xml`.
 
 ## 🧯 Undoing it
 ```bash
-python tools/tv.py cmd package set-home-activity com.htc.magcubicos/.activity.MainActivity
+python tools/restore.py --stock-launcher      # firmware properties and Home back to MagCubic
 python tools/tv.py pm uninstall com.ren0x.freelumenos
+python tools/tv.py pm enable com.htc.magcubicos/.activity.MainActivity
 ```
+If the last line is refused from the ADB shell, a factory reset brings MagCubic back as it shipped.
 Then switch Wireless debugging off and check with `python tools/adb-closed.py <ip> <port>`.
 
 ## 📁 Layout

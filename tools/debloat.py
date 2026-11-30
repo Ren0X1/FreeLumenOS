@@ -34,8 +34,11 @@ NEVER = {
     # this projector: remote pairing, keystone/focus sensors, video inputs, file browser for USB
     "com.htc.htcbluetoothremotecontrol", "com.hysd.vafocus", "com.softwinner.awlivetv", "com.softwinner.awsource",
     "com.softwinner.vis", "com.softwinner.awmanager", "com.hisilicon.explorer", "com.android.nfx",
-    # never touch a factory menu, not even to disable it
-    "com.softwinner.tv.factorymenu",
+    # focus button of the remote (ManualFocusService drives the lens motor), remote reconnect,
+    # overheat check: all inside com.htc.closedialog
+    "com.htc.closedialog",
+    # never touch factory tools, not even to disable them
+    "com.softwinner.tv.factorymenu", "com.htc.hyk_test",
     # ourselves
     "com.ren0x.freelumenos",
 }

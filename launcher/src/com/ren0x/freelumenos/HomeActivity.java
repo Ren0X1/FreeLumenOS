@@ -52,7 +52,7 @@ public class HomeActivity extends Activity {
     private static final int P_HOME = 0, P_APPS = 1, P_INPUTS = 2, P_PROJ = 3, P_SET = 4;
     private static final int APP_COLUMNS = 6;
     // filas de la página Proyector (para saltar a ellas desde los accesos de Inicio)
-    private static final int R_MOUNT = 0, R_AUTO = 1, R_ZOOM = 5, R_PICTURE = 6;
+    private static final int R_MOUNT = 0, R_AUTO = 1, R_ANGLE = 3, R_ZOOM = 5, R_PICTURE = 6;
 
     private FrameLayout root, content;
     private final Tile[] rail = new Tile[5];
@@ -111,11 +111,25 @@ public class HomeActivity extends Activity {
         cp.bottomMargin = Ui.px(24);
         root.addView(content, cp);
         setContentView(root);
-        Adb.restore(this);   // Android apaga la depuración inalámbrica al reiniciar
+        Firmware.claim(this);   // inicio al arrancar y botones del mando: nuestros, no de MagCubic
+        Adb.restore(this);      // Android apaga la depuración inalámbrica al reiniciar
         buildPages();
         showPage(P_HOME);
         focusContent();
         registerReceivers();
+        openFromRemote(getIntent());
+    }
+
+    /** Botones especiales del mando (RemoteActivity): calibrar ángulo, esquinas, ajustes. */
+    private void openFromRemote(Intent i) {
+        String what = i == null ? null : i.getStringExtra(RemoteActivity.EXTRA_OPEN);
+        if (what == null) return;
+        closePowerMenu();
+        switch (what) {
+            case "InitAngle": goToProjector(R_ANGLE); break;
+            case "Keystone": if (editor == null) openEditor(); break;
+            case "Settings": showPage(P_SET); focusContent(); break;
+        }
     }
 
     @Override
@@ -128,6 +142,10 @@ public class HomeActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (intent.hasExtra(RemoteActivity.EXTRA_OPEN)) {
+            openFromRemote(intent);
+            return;
+        }
         // Botón Home estando ya en el inicio: vuelve a la primera app de Inicio
         if (Intent.ACTION_MAIN.equals(intent.getAction())) {
             pages[P_HOME].reset();
@@ -1164,12 +1182,16 @@ public class HomeActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) {
             String a = i.getAction();
             if (a == null) return;
-            if (a.startsWith("android.intent.action.PACKAGE_")) {
+            // USER_UNLOCKED: arrancamos antes del desbloqueo (directBootAware) y entonces Android
+            // solo deja ver las apps preparadas para ello; al desbloquear salen todas.
+            if (a.startsWith("android.intent.action.PACKAGE_") || Intent.ACTION_USER_UNLOCKED.equals(a)) {
                 int keepPage = page;
                 buildPages();
                 showPage(keepPage);
                 if (inRail) focusRail(railIndex); else focusContent();
             } else {
+                // la depuración inalámbrica solo se puede encender con el Wi-Fi ya conectado
+                if (!Intent.ACTION_TIME_TICK.equals(a)) Adb.restore(c);
                 refreshStatus();
             }
         }
@@ -1186,6 +1208,7 @@ public class HomeActivity extends Activity {
         st.addAction(Intent.ACTION_TIME_TICK);
         st.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
         st.addAction(ConnectivityManager.CONNECTIVITY_ACTION);
+        st.addAction(Intent.ACTION_USER_UNLOCKED);
         registerReceiver(receiver, st);
         IntentFilter media = new IntentFilter();
         media.addAction(Intent.ACTION_MEDIA_MOUNTED);

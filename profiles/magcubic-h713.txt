@@ -28,9 +28,11 @@ com.android.music                        # Music player
 # com.android.toofifi                    # cast receiver + file player
 # com.ib.player                          # IPTV player
 
-# --- Unclear: decide after testing (they run at boot as system)
-# com.htc.closedialog                    # bundles a Chinese voice assistant (com.peasun.aispeech) and a RemoteControlService
-# com.htc.hyk_test                       # test app with a boot receiver
+# --- Checked by decompiling, kept (tools/debloat.py refuses them):
+#   com.htc.closedialog  ManualFocusService = the remote's focus button (drives the lens motor through
+#                        /sys/devices/platform/motor_ctr), Bluetooth remote reconnect, overheat check
+#   com.htc.hyk_test     factory test app (colour patterns, reboot/aging test); only acts in test mode
+#   com.hysd.vafocus     automatic keystone (camera, tilt sensor)
 
 # --- The stock launcher goes LAST, after the checklist, with:
 #   python tools/debloat.py --retire-magcubic com.htc.magcubicos

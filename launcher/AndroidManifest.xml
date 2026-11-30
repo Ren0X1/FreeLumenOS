@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- sharedUserId system + firma con la clave de plataforma AOSP: corre como app de sistema,
-     igual que el launcher de fábrica (tools/build_launcher.py). -->
+     igual que el launcher de fábrica (tools/build_launcher.py).
+     directBootAware: Android arranca el inicio ANTES de desbloquear el almacenamiento del
+     usuario y en ese momento solo puede elegir apps preparadas para ello; sin esto, al encender
+     sale MagCubic aunque FreeLumenOS sea el inicio. Las preferencias van al almacenamiento
+     protegido del dispositivo (defaultToDeviceProtectedStorage), que ya está disponible. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.ren0x.freelumenos"
     android:sharedUserId="android.uid.system">
@@ -36,6 +40,8 @@
         android:icon="@drawable/ic_logo"
         android:banner="@drawable/ic_logo"
         android:allowBackup="false"
+        android:directBootAware="true"
+        android:defaultToDeviceProtectedStorage="true"
         android:supportsRtl="false"
         android:theme="@style/Home">
         <activity
@@ -53,6 +59,19 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- Botones especiales del mando: el framework abre estos componentes (Firmware.java) -->
+        <activity
+            android:name=".RemoteActivity"
+            android:exported="true"
+            android:theme="@style/Overlay"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+        <activity-alias android:name=".remote.InitAngle" android:targetActivity=".RemoteActivity" android:exported="true" />
+        <activity-alias android:name=".remote.Bluetooth" android:targetActivity=".RemoteActivity" android:exported="true" />
+        <activity-alias android:name=".remote.Wifi" android:targetActivity=".RemoteActivity" android:exported="true" />
+        <activity-alias android:name=".remote.Keystone" android:targetActivity=".RemoteActivity" android:exported="true" />
+        <activity-alias android:name=".remote.Settings" android:targetActivity=".RemoteActivity" android:exported="true" />
+
         <!-- Aviso del apagado programado, encima de cualquier app -->
         <activity
             android:name=".SleepActivity"

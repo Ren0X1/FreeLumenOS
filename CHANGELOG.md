@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1.f0]
+
+### 🚀 FreeLumenOS starts at power-on, and the remote's special buttons are ours
+- 🔌 **Boots straight into FreeLumenOS.** Android starts the home screen before the user's storage is unlocked, and at that moment it only accepts launchers on the system partition, so MagCubic always won. FreeLumenOS now disables just MagCubic's home screen component (the rest of MagCubic stays as a fallback): Android's waiting screen shows for a moment and FreeLumenOS opens as soon as the projector unlocks, ~4 s later.
+- 🎛️ **Remote buttons**: the Allwinner framework opens the screens named in firmware properties for the initial-angle, Bluetooth, Wi-Fi and manual keystone keys. FreeLumenOS points them at itself (`persist.sys.initPackage`, `bt_class`, `wifi_class`, `manualkeystone_*`, `settings_*`, `homePackage`). `tools/restore.py --stock-launcher` gives them back.
+- 🛰️ Wireless ADB is switched back on when Wi-Fi connects, not only at start; ADB also comes back by itself after a reboot on the fixed port 5555, so **HY300 ADB Opener can be uninstalled** once FreeLumenOS is in.
+- 🔍 Checked by decompiling: `com.htc.closedialog` holds the **remote's focus button** (drives the lens motor), the Bluetooth remote reconnect and the overheat check, so `tools/debloat.py` now refuses it; `com.htc.hyk_test` is a factory test app and is never touched.
+
 ## [1.3.0.f0]
 
 ### 🔌 Built-in wireless ADB, and the debloat kit (phase 4, nothing disabled yet)
