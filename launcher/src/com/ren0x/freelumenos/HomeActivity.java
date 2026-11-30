@@ -464,6 +464,8 @@ public class HomeActivity extends Activity {
         t.bgNormal = Ui.card(Ui.S1, 16);
         t.bgFocused = Ui.round(Ui.TEXT, 16);
         t.iconNormal = 0xFFE7EBF0;
+        // el icono va dentro de un cuadrado oscuro: si se oscureciera con el foco, desaparecería
+        t.iconFocused = 0xFFE7EBF0;
         LinearLayout in = new LinearLayout(this);
         in.setGravity(Gravity.CENTER_VERTICAL);
         in.setPadding(Ui.px(20), 0, Ui.px(16), 0);
