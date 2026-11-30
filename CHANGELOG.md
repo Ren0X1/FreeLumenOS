@@ -10,7 +10,7 @@
 ## [1.4.0.f0]
 
 ### ✅ Tested on the projector, end to end
-- 🤖 **`tools/selftest.py`**: drives FreeLumenOS with remote key presses over ADB and checks 25 things (apps, inputs, every projector and settings control, updates, reboot), putting every value back as it was. `docs/checklist.html` shows its results next to your own ticks.
+- 🤖 **`tools/selftest.py`**: drives FreeLumenOS with remote key presses over ADB and checks 25 things (apps, inputs, every projector and settings control, updates, reboot), putting every value back as it was. `docs/panel.html (python tools/checklist_server.py)` shows its results next to your own ticks.
 - 📷 Position, corner editor, picture mode and brightness also checked **on the wall** through a webcam.
 - ⏻ **Standby removed** from the power menu: this firmware ignores Android's sleep request and the picture stays on, so only Power off and Restart are offered.
 - 🔙 Back closes the corner editor and the power menu without also sending the focus to the side menu.
@@ -31,7 +31,7 @@
 - 🤝 **Pair a computer**: opens Android's developer options, where the pairing code is.
 - 🧹 **`tools/debloat.py`** refuses anything the projector needs (Android core, remote, video inputs, keystone/focus, USB browser, factory menu); MagCubic only with `--retire-magcubic` once FreeLumenOS is Home. **`tools/restore.py`** undoes it.
 - 📋 **`profiles/magcubic-h713.txt`**: Chinese OTA, OfficeSuite, BrowseHere and Music; kept AppStore (APK upload), Google voice search, screen mirroring and Ib Player.
-- ✅ **`docs/checklist.html`**: 37 checks to run before the debloat.
+- ✅ **`docs/panel.html (python tools/checklist_server.py)`**: 37 checks to run before the debloat.
 - ⚠️ Found: this firmware runs **SELinux in permissive mode** (`permissive=1`), so it does not enforce its own security policy.
 
 ## [1.2.0.f0]

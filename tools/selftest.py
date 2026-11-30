@@ -7,7 +7,7 @@ Every check that changes something puts it back as it was (zoom, keystone, pictu
 picture values, screen sleep, key sounds, sleep timer). Not checked here, because they need
 eyes on the wall or hands on the remote: initial angle calibration, autofocus, HDMI picture,
 screen mirroring from a phone, powering off, the physical remote buttons.
-docs/checklist.html shows these results next to the manual ones.
+docs/panel.html (python tools/checklist_server.py) shows these results next to the manual ones.
 """
 import json
 import re

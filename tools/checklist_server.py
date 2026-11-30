@@ -1,31 +1,65 @@
 #!/usr/bin/env python3
-"""Serve docs/checklist.html on http://localhost:8765 and save every tick to a file.
+"""Panel local de FreeLumenOS: lista de pruebas + capturas del proyector, en http://localhost:8765
 
   tools/checklist_server.py
 
-Opened from disk (file://) Chrome may refuse the page's storage and the ticks are lost on
-reload. Served from here, each change is written at once to docs/checklist-state.json
-(git-ignored), which is also how Claude reads the results.
+- /                 docs/panel.html (pestañas Pruebas y Capturas)
+- /state            GET/POST de las marcas de la lista -> docs/checklist-state.json (fuera de git)
+- /api/shots        lista de capturas de shots/ (nombre, fecha, tamaño), la más nueva primero
+- /shots/<archivo>  cada captura
+
+Abierta desde el disco (file://) Chrome puede no guardar nada; servida desde aquí cada marca
+se escribe al momento en el archivo, que es también donde Claude lee los resultados.
 """
 import json
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote
 
-DOCS = Path(__file__).resolve().parent.parent / "docs"
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+SHOTS = ROOT / "shots"
 STATE = DOCS / "checklist-state.json"
 PORT = 8765
+IMAGES = {".png", ".jpg", ".jpeg", ".webp"}
 
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=str(DOCS), **kw)
 
+    def _json(self, data):
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
-        if self.path == "/state":
-            body = STATE.read_bytes() if STATE.exists() else b"{}"
+        path = unquote(self.path.split("?")[0])
+        if path in ("/", "/checklist.html"):
+            self.send_response(302)
+            self.send_header("Location", "/panel.html")
+            self.end_headers()
+            return
+        if path == "/state":
+            self._json(json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {})
+            return
+        if path == "/api/shots":
+            files = [f for f in SHOTS.iterdir() if f.suffix.lower() in IMAGES and ".tmp." not in f.name and f.stat().st_size > 0]
+            files.sort(key=lambda f: f.stat().st_mtime, reverse=True)
+            self._json([{"name": f.name, "mtime": int(f.stat().st_mtime), "size": f.stat().st_size} for f in files])
+            return
+        if path.startswith("/shots/"):
+            f = (SHOTS / path[len("/shots/"):]).resolve()
+            if f.parent != SHOTS.resolve() or not f.is_file():
+                self.send_error(404)
+                return
+            body = f.read_bytes()
             self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Type", "image/png" if f.suffix.lower() == ".png" else "image/jpeg")
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
@@ -49,7 +83,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    url = f"http://localhost:{PORT}/checklist.html"
-    print("checklist on", url, "· state in", STATE)
+    url = f"http://localhost:{PORT}/panel.html"
+    print("panel on", url, "· state in", STATE)
     webbrowser.open(url)
     server.serve_forever()
