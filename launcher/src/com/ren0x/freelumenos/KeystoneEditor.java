@@ -64,6 +64,15 @@ class KeystoneEditor extends View {
     }
 
     boolean onKey(KeyEvent e) {
+        // Atrás cierra al SOLTAR la tecla: si cerrara al pulsarla, el "soltar" llegaría luego a la
+        // página y movería el foco al menú lateral
+        if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) {
+                Keystone.save(k);
+                onClose.run();
+            }
+            return true;
+        }
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
         int step = Math.min(8, 1 + e.getRepeatCount());
         int[] c = CORNERS[corner];
@@ -77,12 +86,6 @@ class KeystoneEditor extends View {
             case KeyEvent.KEYCODE_DPAD_LEFT:  move(c[0], left ? -step : step, true); break;
             case KeyEvent.KEYCODE_DPAD_DOWN:  move(c[1], top ? step : -step, false); break;
             case KeyEvent.KEYCODE_DPAD_UP:    move(c[1], top ? -step : step, false); break;
-            case KeyEvent.KEYCODE_BACK:
-                if (e.getRepeatCount() == 0) {
-                    Keystone.save(k);
-                    onClose.run();
-                }
-                return true;
             default:
                 return false;
         }

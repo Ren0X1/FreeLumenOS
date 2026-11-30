@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.0.f0]
+
+### ✅ Tested on the projector, end to end
+- 🤖 **`tools/selftest.py`**: drives FreeLumenOS with remote key presses over ADB and checks 25 things (apps, inputs, every projector and settings control, updates, reboot), putting every value back as it was. `docs/checklist.html` shows its results next to your own ticks.
+- 📷 Position, corner editor, picture mode and brightness also checked **on the wall** through a webcam.
+- ⏻ **Standby removed** from the power menu: this firmware ignores Android's sleep request and the picture stays on, so only Power off and Restart are offered.
+- 🔙 Back closes the corner editor and the power menu without also sending the focus to the side menu.
+- ℹ️ The automatic keystone help now says that, once enabled, ↑ ↓ fine-tune the correction until you press Back (a firmware feature).
+
 ## [1.3.1.f0]
 
 ### 🚀 FreeLumenOS starts at power-on, and the remote's special buttons are ours

@@ -885,7 +885,7 @@ public class HomeActivity extends Activity {
     // ------------------------------------------------------------------ menú de apagado
 
     private FrameLayout powerMenu;
-    private final Tile[] powerTiles = new Tile[3];
+    private final Tile[] powerTiles = new Tile[2];
     private int powerIdx;
 
     private void openPowerMenu() {
@@ -901,11 +901,13 @@ public class HomeActivity extends Activity {
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, -2);
         rl.topMargin = Ui.px(24);
         card.addView(r, rl);
-        int[][] items = {{R.drawable.ic_power, R.string.power_off}, {R.drawable.ic_reboot, R.string.power_reboot}, {R.drawable.ic_energy, R.string.power_sleep}};
-        Runnable[] acts = {() -> Sys.shutdown(this), () -> Sys.reboot(this), () -> { closePowerMenu(); Sys.sleep(this); }};
+        // Sin "Reposo": este firmware ignora goToSleep (la imagen sigue encendida), así que solo
+        // se ofrece lo que funciona de verdad
+        int[][] items = {{R.drawable.ic_power, R.string.power_off}, {R.drawable.ic_reboot, R.string.power_reboot}};
+        Runnable[] acts = {() -> Sys.shutdown(this), () -> Sys.reboot(this)};
         for (int i = 0; i < items.length; i++) {
             Tile t = quick(items[i][0], getString(items[i][1]));
-            t.subs.get(0).setText(i == 0 ? R.string.power_off_sub : i == 1 ? R.string.power_reboot_sub : R.string.power_sleep_sub);
+            t.subs.get(0).setText(i == 0 ? R.string.power_off_sub : R.string.power_reboot_sub);
             t.action = acts[i];
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.px(200), Ui.px(132));
             if (i > 0) lp.leftMargin = Ui.px(18);
@@ -927,8 +929,12 @@ public class HomeActivity extends Activity {
 
     private boolean powerMenuKey(KeyEvent e) {
         int k = e.getKeyCode();
+        // Atrás cierra al soltar (si no, el "soltar" movería el foco de la página al menú)
+        if (k == KeyEvent.KEYCODE_BACK) {
+            if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) closePowerMenu();
+            return true;
+        }
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
-        if (k == KeyEvent.KEYCODE_BACK) { if (e.getRepeatCount() == 0) closePowerMenu(); return true; }
         if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) {
             int n = powerIdx + (k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
             if (n >= 0 && n < powerTiles.length) {

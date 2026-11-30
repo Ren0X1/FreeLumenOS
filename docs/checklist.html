@@ -36,6 +36,8 @@
   <div class="bar"><div class="progress"><i id="prog"></i></div><div class="count" id="count"></div></div>
   <div id="list"></div>
 </main>
+<!-- resultados automáticos (tools/selftest.py); tus marcas en este navegador mandan sobre ellos -->
+<script src="checklist-results.js"></script>
 <script>
 const SECTIONS = [
   ["Inicio y mando", [
@@ -68,7 +70,7 @@ const SECTIONS = [
     ["Buscar actualizaciones", "Dice que ya tienes la última versión.", 1],
     ["Información del proyector", "Se ven versión, memoria, MAC, número de serie.", 1]]],
   ["Energía", [
-    ["Reposo", "Menú ⏻ → Reposo: se apaga la imagen y vuelve con el mando.", 0],
+    ["Reposo", "Este proyector no tiene reposo: se quitó del menú ⏻.", 1],
     ["Reiniciar", "Menú ⏻ → Reiniciar: arranca directo en FreeLumenOS y conserva escala, trapecio e imagen.", 1],
     ["Apagar y encender", "Menú ⏻ → Apagar; encender con el mando: arranca en FreeLumenOS.", 0]]],
   ["Botones del mando", [
@@ -90,7 +92,8 @@ SECTIONS.forEach(([title, items], s) => {
   const h = document.createElement("h2"); h.textContent = title; list.appendChild(h);
   items.forEach(([name, how, adb], i) => {
     total++;
-    const id = s + "-" + i, st = state[id] || {};
+    const id = s + "-" + i, auto = (window.AUTO_RESULTS || {})[id];
+    const st = state[id] || (auto ? { v: auto.v, note: "🤖 " + auto.note } : {});
     const d = document.createElement("div"); d.className = "item";
     d.innerHTML = `<div class="state"><button class="ok">✓</button><button class="ko">✗</button></div>
       <div><b></b>${adb ? '<span class="tag adb">ADB</span>' : ''}<div class="how"></div></div>

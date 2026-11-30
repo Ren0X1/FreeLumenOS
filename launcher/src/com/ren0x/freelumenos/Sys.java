@@ -117,15 +117,6 @@ final class Sys {
         c.getSystemService(PowerManager.class).reboot(null);
     }
 
-    /** Reposo: apaga la imagen como el botón de encendido del mando. */
-    static void sleep(Context c) {
-        try {
-            PowerManager pm = c.getSystemService(PowerManager.class);
-            PowerManager.class.getMethod("goToSleep", long.class).invoke(pm, SystemClock.uptimeMillis());
-        } catch (Throwable t) {
-            Log.w(TAG, "goToSleep", t);
-        }
-    }
 
     // ---------------------------------------------------------------- información
 

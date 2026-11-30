@@ -78,7 +78,7 @@
     <string name="angle_failed">No se ha podido calibrar el ángulo en este proyector.</string>
 
     <string name="help_mount">Dónde está colocado el proyector respecto a la pared. Si lo pones detrás de una pantalla translúcida o colgado del techo, elige esa posición y la imagen se girará o se verá en espejo para que salga derecha.</string>
-    <string name="help_auto_keystone">Endereza la imagen sola cuando el proyector está inclinado hacia arriba o hacia abajo, para que se vea rectangular. Desactívalo si prefieres ajustar las esquinas a mano.</string>
+    <string name="help_auto_keystone">Endereza la imagen sola cuando el proyector está inclinado hacia arriba o hacia abajo, para que se vea rectangular. Al activarlo, ↑ ↓ afinan la corrección hasta que pulses Atrás. Desactívalo si prefieres ajustar las esquinas a mano.</string>
     <string name="help_corners">Mueve cada esquina de la imagen por separado hasta que encaje en la pared o la pantalla. OK cambia de esquina, las flechas la mueven y Atrás guarda. Necesita el trapecio automático desactivado.</string>
     <string name="help_init_angle">Pon el proyector sobre una superficie horizontal, apuntando de frente a la pared, y pulsa OK. Esa inclinación pasará a ser la recta para el trapecio automático. No lo muevas mientras calibra.</string>
     <string name="help_reset">Quita todas las correcciones de esquinas y la escala, y deja la imagen como sale de la lente.</string>
@@ -146,8 +146,6 @@
     <string name="power_off_sub">Del todo</string>
     <string name="power_reboot">Reiniciar</string>
     <string name="power_reboot_sub">Apagar y encender</string>
-    <string name="power_sleep">Reposo</string>
-    <string name="power_sleep_sub">Apagar la imagen</string>
     <string name="sleep_title">El proyector se va a apagar</string>
     <string name="sleep_count">Apagado programado: quedan %1$d segundos</string>
     <string name="sleep_cancel_hint">Pulsa OK para seguir viendo</string>
