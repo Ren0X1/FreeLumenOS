@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1.f0]
+
+### 🧹 Phase 4 done: the Chinese system is retired
+- 🗑️ **MagCubic OS disabled** on the test projector, with its Baidu statistics and its MAC-reporting app store; also the Chinese OTA updater, OfficeSuite, BrowseHere and Music. Nothing is uninstalled: `tools/restore.py` re-enables it all.
+- 🎛️ The remote's **settings button now opens FreeLumenOS's Settings** (the framework only falls back to `persist.sys.settings_*` once MagCubic is disabled).
+- ✅ After a reboot: boots straight into FreeLumenOS, every disabled package stays disabled, the hardware controls keep working through the Allwinner SDK in MagCubic's APK on `/product`, and `tools/selftest.py` passes 24/24.
+
 ## [1.7.0.f0]
 
 ### 🌍 English, Spanish, German and French

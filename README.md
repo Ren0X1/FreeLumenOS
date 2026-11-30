@@ -35,9 +35,9 @@ These projectors' firmware is signed with the **public AOSP platform test key** 
 | 2 | Home screen: apps, inputs (HDMI, USB, screen mirroring), projector shortcuts, all-apps grid | ✅ |
 | 3 | Own projector screens replacing MagCubic's: position, keystone, corners, angle, zoom, picture | ✅ |
 | 3b | Own general settings (screen sleep, sleep timer, key sounds, power menu, updates, about) | ✅ |
-| 4 | Debloat the Chinese services and retire MagCubic | ⏳ |
+| 4 | Debloat the Chinese services and retire MagCubic | ✅ |
 
-Until phase 4, **MagCubic stays installed and enabled** as a fallback; FreeLumenOS no longer opens any of its screens.
+**MagCubic is retired** (`pm disable-user`, so `tools/restore.py` brings it back): no more Baidu statistics or MAC-reporting store, and the remote's settings button now opens FreeLumenOS's Settings. Its APK stays on the read-only `/product` partition, which is where FreeLumenOS loads the Allwinner hardware SDK from. Also disabled by `profiles/magcubic-h713.txt`: the Chinese OTA updater, OfficeSuite, BrowseHere and Music. All of it survives reboots, and `tools/selftest.py` passes without MagCubic.
 
 ---
 

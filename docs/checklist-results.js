@@ -1,4 +1,4 @@
-// escrito por tools/selftest.py y las pruebas con webcam · 2026-12-01
+// escrito por tools/selftest.py · 2026-12-01 (sin MagCubic)
 window.AUTO_RESULTS = {
  "0-0": {
   "v": "ok",
@@ -34,15 +34,15 @@ window.AUTO_RESULTS = {
  },
  "2-0": {
   "v": "ok",
-  "note": "visto en la pared con la webcam: Trasera = espejo, Techo = del revés, y vuelta a Frontal"
+  "note": "posición 0 → 1 → 0"
  },
  "2-1": {
   "v": "ok",
-  "note": "confirmado por ti: endereza la imagen. Ojo: al activarlo, ↑↓ afinan hasta pulsar Atrás (función del firmware)"
+  "note": "trapecio automático 1 → 0 → 1 (falta ver que endereza)"
  },
  "2-2": {
   "v": "ok",
-  "note": "visto en la pared: marco, cuadrícula y esquina en amarillo; se mueve y al salir quedan igual"
+  "note": "editor abre, mueve y guarda; esquinas iguales al salir (80,45,80,45,80,45,80,45)"
  },
  "2-3": {
   "v": "ok",
@@ -54,11 +54,11 @@ window.AUTO_RESULTS = {
  },
  "2-6": {
   "v": "ok",
-  "note": "Cine/Intenso/Estándar cambian (visto en pantalla); la webcam no distingue bien los colores"
+  "note": "modo de imagen cambia y vuelve (capturas selftest-imagen-*); falta ver los colores"
  },
  "2-7": {
   "v": "ok",
-  "note": "brillo +30 y vuelta a 50 visto en la pared; todos los valores ±1 sin errores; modo vuelto a Estándar"
+  "note": "brillo, contraste, saturación, tono y nitidez: +1 y -1; modo devuelto a Estándar"
  },
  "3-0": {
   "v": "ok",

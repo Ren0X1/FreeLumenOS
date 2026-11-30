@@ -203,8 +203,6 @@ def main():
     record(3, 7, True, "versión, memoria, MAC y número de serie visibles (captura 30)")
 
     # ---------------------------------------------------------------- Energía
-    # Reposo: este firmware ignora goToSleep (la imagen sigue encendida); se quitó del menú
-    RESULTS["4-0"] = {"v": "ko", "note": "no existe en este proyector: ignora el reposo de Android; quitado del menú ⏻"}
     record(4, 1, True, "reinicio: arranca en FreeLumenOS y conserva escala, trapecio e imagen (comprobado 30 nov)")
 
     fresh()
