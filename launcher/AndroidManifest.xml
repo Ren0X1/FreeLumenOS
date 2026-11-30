@@ -14,6 +14,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Permiso de sistema: instalar las actualizaciones sin pedir confirmación -->
     <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+    <!-- Ajustes y energía: reposo de pantalla, sonido de teclas, apagar, reiniciar, apagado programado -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.REBOOT" />
+    <uses-permission android:name="android.permission.DEVICE_POWER" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -48,5 +53,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- Aviso del apagado programado, encima de cualquier app -->
+        <activity
+            android:name=".SleepActivity"
+            android:exported="false"
+            android:theme="@style/Overlay"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:screenOrientation="landscape" />
     </application>
 </manifest>

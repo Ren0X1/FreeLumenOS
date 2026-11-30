@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0.f0]
+
+### ⚙️ Own settings (phase 3b) — no MagCubic screen is used any more
+- 🧭 **New Ajustes page** with the same side help as Proyector.
+- 📶 **Wi-Fi and Bluetooth** open Android TV's own settings (also from the Inicio chips), not MagCubic's.
+- 🌙 **Screen sleep** (5, 10, 20, 60 min or never) and **key click sound**.
+- ⏲️ **Sleep timer** (15 min to 2 h): a minute before, a warning appears over whatever you are watching; OK cancels it and you stay where you were.
+- ⏻ **Own power menu** on the Inicio power chip: power off, restart, standby. No countdown that switches the projector off by itself.
+- 🌐 Language, date and time, keyboard, all Android settings and factory reset open Android TV's own screens.
+- 🔄 **Check for updates** button, which says when you already have the latest version.
+- ℹ️ **Projector info**: FreeLumenOS version, Android, chip, resolution, free memory and storage, Wi-Fi MAC, serial number.
+
 ## [1.1.0.f0]
 
 ### 🎛️ Own projector settings (phase 3, first part)

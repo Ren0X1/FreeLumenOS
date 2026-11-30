@@ -49,16 +49,15 @@ import java.util.Set;
  * menú, cada fila recuerda la última columna. Nada se sale de la pantalla ni da saltos.
  */
 public class HomeActivity extends Activity {
-    private static final int P_HOME = 0, P_APPS = 1, P_INPUTS = 2, P_PROJ = 3;
+    private static final int P_HOME = 0, P_APPS = 1, P_INPUTS = 2, P_PROJ = 3, P_SET = 4;
     private static final int APP_COLUMNS = 6;
     // filas de la página Proyector (para saltar a ellas desde los accesos de Inicio)
     private static final int R_MOUNT = 0, R_AUTO = 1, R_ZOOM = 5, R_PICTURE = 6;
 
     private FrameLayout root, content;
     private final Tile[] rail = new Tile[5];
-    private final Page[] pages = new Page[4];
+    private final Page[] pages = new Page[5];
     private KeystoneEditor editor;
-    private TextView helpTitle, helpText;
     private int page = P_HOME;
     private boolean inRail;
     private int railIndex;
@@ -75,6 +74,7 @@ public class HomeActivity extends Activity {
         int row, col;
         int[] memo = new int[0];
         int startRow;
+        TextView helpTitle, helpText;   // panel de ayuda (solo Proyector y Ajustes)
 
         void reset() {
             memo = new int[rows.size()];
@@ -146,6 +146,7 @@ public class HomeActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (editor != null) closeEditor();   // nunca dejar el editor de esquinas abierto sin guardar
+        closePowerMenu();
     }
 
     @Override
@@ -250,7 +251,6 @@ public class HomeActivity extends Activity {
     }
 
     private void onRail(int i) {
-        if (i == 4) { Stock.settings(this); return; }
         showPage(i);
         focusContent();
     }
@@ -272,6 +272,7 @@ public class HomeActivity extends Activity {
         pages[P_APPS] = buildApps(apps);
         pages[P_INPUTS] = buildInputs();
         pages[P_PROJ] = buildProjector();
+        pages[P_SET] = buildSettings();
         for (Page p : pages) {
             p.reset();
             p.root.setVisibility(View.GONE);
@@ -285,6 +286,7 @@ public class HomeActivity extends Activity {
         for (int i = 0; i < pages.length; i++) pages[i].root.setVisibility(i == p ? View.VISIBLE : View.GONE);
         for (int i = 0; i < rail.length; i++) rail[i].setCurrent(i == p);
         if (p == P_PROJ) refreshProjector();
+        if (p == P_SET) refreshSettings();
     }
 
     private TextView label(String s, float top) {
@@ -327,11 +329,11 @@ public class HomeActivity extends Activity {
         List<Tile> chips = new ArrayList<>();
         Tile wifi = chip(R.drawable.ic_wifi, "");
         wifiText = wifi.titles.get(0);
-        wifi.action = () -> Stock.wifi(this);
+        wifi.action = () -> Sys.wifi(this);
         Tile bt = chip(R.drawable.ic_bluetooth, null);
-        bt.action = () -> Stock.bluetooth(this);
+        bt.action = () -> Sys.bluetooth(this);
         Tile power = chip(R.drawable.ic_power, null);
-        power.action = () -> Stock.power(this);
+        power.action = this::openPowerMenu;
         for (Tile t : new Tile[]{wifi, bt, power}) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(t.titles.isEmpty() ? Ui.px(44) : -2, Ui.px(44));
             lp.leftMargin = Ui.px(10);
@@ -633,30 +635,11 @@ public class HomeActivity extends Activity {
 
     private Page buildProjector() {
         Page p = new Page();
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(Ui.text(this, getString(R.string.nav_projector), 34, 500, Ui.TEXT), new LinearLayout.LayoutParams(-2, Ui.px(44)));
-        col.addView(Ui.text(this, getString(R.string.proj_sub), 17, 400, Ui.SUB), padLeft(0, 4));
-
-        LinearLayout split = row();
-        // Aquí sí se recorta: las filas no crecen con el foco, y sin recorte la lista al
-        // desplazarse se dibujaría encima del título.
-        split.setClipChildren(true);
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, 0, 1f);
-        sp.topMargin = Ui.px(22);
-        col.addView(split, sp);
-
-        ScrollView sv = new ScrollView(this);
-        sv.setVerticalScrollBarEnabled(false);
-        sv.setFocusable(false);
-        sv.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        sv.setClipToPadding(false);
-        sv.setPadding(0, 0, 0, Ui.px(30));
-        LinearLayout list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        sv.addView(list);
-        split.addView(sv, new LinearLayout.LayoutParams(0, -1, 1f));
-        p.scroll = sv;
+        LinearLayout[] out = new LinearLayout[1];
+        // la lista se recorta dentro de su hueco: las filas no crecen con el foco, y sin recorte
+        // se dibujaría encima del título al desplazarse
+        settingsScaffold(p, R.string.nav_projector, R.string.proj_sub, out);
+        LinearLayout list = out[0];
 
         // --- Forma
         list.addView(group(R.string.group_shape, false));
@@ -728,31 +711,202 @@ public class HomeActivity extends Activity {
             };
         }
 
-        // --- panel lateral con la explicación de lo seleccionado
+        return p;
+    }
+
+    /** Panel lateral con la explicación de lo seleccionado (páginas Proyector y Ajustes). */
+    private View sidePanel(Page p) {
         LinearLayout side = new LinearLayout(this);
         side.setOrientation(LinearLayout.VERTICAL);
         side.setBackground(Ui.card(Ui.S1, 20));
         side.setPadding(Ui.px(26), Ui.px(26), Ui.px(26), Ui.px(26));
-        helpTitle = Ui.text(this, "", 22, 500, Ui.TEXT);
-        side.addView(helpTitle);
-        helpText = Ui.text(this, "", 16, 400, Ui.SUB);
-        helpText.setSingleLine(false);
-        helpText.setMaxLines(12);
-        helpText.setLineSpacing(Ui.px(5), 1f);
-        helpText.setGravity(Gravity.TOP);
+        p.helpTitle = Ui.text(this, "", 22, 500, Ui.TEXT);
+        side.addView(p.helpTitle);
+        p.helpText = Ui.text(this, "", 16, 400, Ui.SUB);
+        p.helpText.setSingleLine(false);
+        p.helpText.setMaxLines(14);
+        p.helpText.setLineSpacing(Ui.px(5), 1f);
+        p.helpText.setGravity(Gravity.TOP);
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, 0, 1f);
         hl.topMargin = Ui.px(14);
-        side.addView(helpText, hl);
+        side.addView(p.helpText, hl);
         TextView keys = Ui.text(this, getString(R.string.proj_keys), 14, 400, Ui.DIM);
         keys.setSingleLine(false);
         side.addView(keys);
+        return side;
+    }
+
+    private LinearLayout.LayoutParams sidePanelParams() {
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(Ui.px(340), -1);
         sl.leftMargin = Ui.px(28);
         sl.bottomMargin = Ui.px(10);
-        split.addView(side, sl);
+        return sl;
+    }
 
+    /** Cabecera + lista desplazable a la izquierda; el panel de ayuda se añade a la derecha. */
+    private LinearLayout settingsScaffold(Page p, int title, int sub, LinearLayout[] listOut) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(Ui.text(this, getString(title), 34, 500, Ui.TEXT), new LinearLayout.LayoutParams(-2, Ui.px(44)));
+        col.addView(Ui.text(this, getString(sub), 17, 400, Ui.SUB), padLeft(0, 4));
+        LinearLayout split = row();
+        split.setClipChildren(true);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        sp.topMargin = Ui.px(22);
+        col.addView(split, sp);
+        ScrollView sv = new ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.setFocusable(false);
+        sv.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        sv.setClipToPadding(false);
+        sv.setPadding(0, 0, 0, Ui.px(30));
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(list);
+        split.addView(sv, new LinearLayout.LayoutParams(0, -1, 1f));
+        split.addView(sidePanel(p), sidePanelParams());
+        p.scroll = sv;
         p.root = col;
+        listOut[0] = list;
+        return col;
+    }
+
+    // ------------------------------------------------------------------ Ajustes
+
+    private TextView screenOffVal, sleepVal, wifiVal;
+    private View keySoundToggle;
+    private Tile infoTile;
+
+    private Page buildSettings() {
+        Page p = new Page();
+        LinearLayout[] out = new LinearLayout[1];
+        settingsScaffold(p, R.string.nav_settings, R.string.set_sub, out);
+        LinearLayout list = out[0];
+
+        list.addView(group(R.string.group_connections, false));
+        Tile wifi = setting(list, p, R.string.wifi_generic, R.string.help_wifi);
+        wifiVal = value(wifi, "");
+        wifi.action = () -> Sys.wifi(this);
+        Tile bt = setting(list, p, R.string.bluetooth, R.string.help_bluetooth);
+        chevron(bt);
+        bt.action = () -> Sys.bluetooth(this);
+
+        list.addView(group(R.string.group_screen_power, true));
+        Tile so = setting(list, p, R.string.screen_off, R.string.help_screen_off);
+        screenOffVal = value(so, "");
+        so.adjust = d -> { Sys.setScreenOff(this, Sys.screenOffIndex(this) + d); refreshSettings(); };
+        Tile sl = setting(list, p, R.string.sleep_timer, R.string.help_sleep_timer);
+        sleepVal = value(sl, "");
+        sl.adjust = d -> {
+            int cur = 0, left = Sys.sleepLeft(this);
+            for (int i = 0; i < Sys.SLEEP.length; i++) if (left > 0 && Sys.SLEEP[i] >= left) { cur = i; break; }
+            Sys.setSleep(this, Sys.SLEEP[Math.floorMod(cur + d, Sys.SLEEP.length)]);
+            refreshSettings();
+        };
+        Tile ks = setting(list, p, R.string.key_sounds, R.string.help_key_sounds);
+        keySoundToggle = toggle(ks);
+        ks.action = () -> { Sys.setKeySounds(this, !Sys.keySounds(this)); refreshSettings(); };
+
+        list.addView(group(R.string.group_system, true));
+        Tile lang = setting(list, p, R.string.language, R.string.help_language);
+        chevron(lang);
+        lang.action = () -> Sys.language(this);
+        Tile dt = setting(list, p, R.string.date_time, R.string.help_date_time);
+        chevron(dt);
+        dt.action = () -> Sys.dateTime(this);
+        Tile kb = setting(list, p, R.string.keyboard, R.string.help_keyboard);
+        chevron(kb);
+        kb.action = () -> Sys.keyboard(this);
+        Tile and = setting(list, p, R.string.android_settings, R.string.help_android_settings);
+        chevron(and);
+        and.action = () -> Sys.android(this);
+        Tile fr = setting(list, p, R.string.factory_reset, R.string.help_factory_reset);
+        chevron(fr);
+        fr.action = () -> Sys.factoryReset(this);
+
+        list.addView(group(R.string.app_name, true));
+        Tile up = setting(list, p, R.string.check_updates, R.string.help_check_updates);
+        chevron(up);
+        up.action = () -> Updater.maybeCheck(this, true);
+        infoTile = setting(list, p, R.string.device_info, R.string.help_device_info);
+        chevron(infoTile);
+        infoTile.action = () -> Sys.about(this);
         return p;
+    }
+
+    private void refreshSettings() {
+        if (screenOffVal == null) return;
+        int so = Sys.SCREEN_OFF[Sys.screenOffIndex(this)];
+        screenOffVal.setText("‹  " + (so < 0 ? getString(R.string.never) : getString(R.string.minutes, so)) + "  ›");
+        int left = Sys.sleepLeft(this);
+        sleepVal.setText("‹  " + (left <= 0 ? getString(R.string.off) : getString(R.string.sleep_in, left)) + "  ›");
+        setToggle(keySoundToggle, Sys.keySounds(this));
+        wifiVal.setText(networkName() + "  ›");
+        infoTile.help = Sys.info(this);
+        if (focused == infoTile && pages[page].helpText != null) pages[page].helpText.setText(infoTile.help);
+    }
+
+    // ------------------------------------------------------------------ menú de apagado
+
+    private FrameLayout powerMenu;
+    private final Tile[] powerTiles = new Tile[3];
+    private int powerIdx;
+
+    private void openPowerMenu() {
+        powerMenu = new FrameLayout(this);
+        powerMenu.setBackgroundColor(0xCC000000);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.card(Ui.S1, 24));
+        card.setPadding(Ui.px(36), Ui.px(32), Ui.px(36), Ui.px(36));
+        card.setClipChildren(false);
+        card.addView(Ui.text(this, getString(R.string.power_title), 26, 500, Ui.TEXT));
+        LinearLayout r = row();
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, -2);
+        rl.topMargin = Ui.px(24);
+        card.addView(r, rl);
+        int[][] items = {{R.drawable.ic_power, R.string.power_off}, {R.drawable.ic_reboot, R.string.power_reboot}, {R.drawable.ic_energy, R.string.power_sleep}};
+        Runnable[] acts = {() -> Sys.shutdown(this), () -> Sys.reboot(this), () -> { closePowerMenu(); Sys.sleep(this); }};
+        for (int i = 0; i < items.length; i++) {
+            Tile t = quick(items[i][0], getString(items[i][1]));
+            t.subs.get(0).setText(i == 0 ? R.string.power_off_sub : i == 1 ? R.string.power_reboot_sub : R.string.power_sleep_sub);
+            t.action = acts[i];
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.px(200), Ui.px(132));
+            if (i > 0) lp.leftMargin = Ui.px(18);
+            r.addView(t, lp);
+            powerTiles[i] = t;
+        }
+        powerMenu.addView(card, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        root.addView(powerMenu, new FrameLayout.LayoutParams(-1, -1));
+        powerIdx = 0;
+        for (Tile t : powerTiles) t.setFocused(false);
+        powerTiles[0].setFocused(true);
+    }
+
+    private void closePowerMenu() {
+        if (powerMenu == null) return;
+        root.removeView(powerMenu);
+        powerMenu = null;
+    }
+
+    private boolean powerMenuKey(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
+        if (k == KeyEvent.KEYCODE_BACK) { if (e.getRepeatCount() == 0) closePowerMenu(); return true; }
+        if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            int n = powerIdx + (k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+            if (n >= 0 && n < powerTiles.length) {
+                powerTiles[powerIdx].setFocused(false);
+                powerIdx = n;
+                powerTiles[n].setFocused(true);
+            }
+            return true;
+        }
+        if ((k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) && e.getRepeatCount() == 0) {
+            powerTiles[powerIdx].action.run();
+            return true;
+        }
+        return true;   // el resto de teclas no salen del menú
     }
 
     private TextView group(int text, boolean gap) {
@@ -959,6 +1113,7 @@ public class HomeActivity extends Activity {
         mountSub.setText(MOUNTS[Math.floorMod(Hw.getMirror(this), MOUNTS.length)]);
         pictureSub.setText(Picture.modeName(this));
         if (page == P_PROJ) refreshProjector();
+        if (page == P_SET) refreshSettings();
     }
 
     private static final int[] MOUNTS = {R.string.mount_front, R.string.mount_rear, R.string.mount_ceiling_front, R.string.mount_ceiling_rear};
@@ -1028,9 +1183,10 @@ public class HomeActivity extends Activity {
         if (focused != null) focused.setFocused(false);
         focused = t;
         if (t != null) t.setFocused(true);
-        if (t != null && t.help != null && helpTitle != null) {
-            helpTitle.setText(t.helpTitle);
-            helpText.setText(t.help);
+        Page p = pages[page];
+        if (t != null && t.help != null && p != null && p.helpTitle != null) {
+            p.helpTitle.setText(t.helpTitle);
+            p.helpText.setText(t.help);
         }
     }
 
@@ -1069,6 +1225,7 @@ public class HomeActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (editor != null && editor.onKey(e)) return true;
+        if (powerMenu != null) return powerMenuKey(e);
         boolean dpad = k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_LEFT
                 || k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER;
         if (!dpad) return super.dispatchKeyEvent(e);
@@ -1092,9 +1249,9 @@ public class HomeActivity extends Activity {
         if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
             int n = railIndex + (k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
             if (n < 0 || n >= rail.length) return;
-            if (n <= P_PROJ) showPage(n);
+            showPage(n);
             focusRail(n);
-        } else if (k == KeyEvent.KEYCODE_DPAD_RIGHT && railIndex <= P_PROJ) {
+        } else if (k == KeyEvent.KEYCODE_DPAD_RIGHT) {
             focusContent();
         }
     }

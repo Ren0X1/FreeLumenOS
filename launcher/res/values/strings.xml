@@ -90,6 +90,66 @@
     <string name="help_hue">Desplaza todos los colores hacia el verde o hacia el magenta. Normalmente se deja en el centro.</string>
     <string name="help_sharpness">Lo marcados que se ven los bordes. Demasiada nitidez hace que se note el ruido.</string>
 
+    <!-- Página Ajustes -->
+    <string name="set_sub">Conexiones, pantalla, sistema y FreeLumenOS</string>
+    <string name="group_connections">Conexiones</string>
+    <string name="group_screen_power">Pantalla y energía</string>
+    <string name="group_system">Sistema</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="screen_off">Reposo de pantalla</string>
+    <string name="sleep_timer">Apagado programado</string>
+    <string name="key_sounds">Sonido al pulsar el mando</string>
+    <string name="language">Idioma</string>
+    <string name="date_time">Fecha y hora</string>
+    <string name="keyboard">Teclado</string>
+    <string name="android_settings">Todos los ajustes de Android</string>
+    <string name="factory_reset">Restablecer datos de fábrica</string>
+    <string name="check_updates">Buscar actualizaciones</string>
+    <string name="device_info">Información del proyector</string>
+    <string name="never">Nunca</string>
+    <string name="off">Desactivado</string>
+    <string name="minutes">%1$d min</string>
+    <string name="sleep_in">dentro de %1$d min</string>
+
+    <string name="help_wifi">La red a la que está conectado el proyector. Pulsa OK para cambiar de red, ver la dirección IP o conectar otra nueva.</string>
+    <string name="help_bluetooth">Empareja un mando, unos auriculares, un altavoz o un teclado. Pon el accesorio en modo emparejamiento antes de pulsar OK.</string>
+    <string name="help_screen_off">Cuánto tiempo sin tocar el mando hasta que la imagen se apaga sola. Mientras ves un vídeo no cuenta.</string>
+    <string name="help_sleep_timer">Apaga el proyector dentro del tiempo que elijas, por ejemplo para dormirte viendo una película. Un minuto antes sale un aviso: pulsa OK para cancelarlo.</string>
+    <string name="help_key_sounds">Un clic suave cada vez que pulsas un botón del mando.</string>
+    <string name="help_language">El idioma de Android y de las apps. FreeLumenOS sigue en español.</string>
+    <string name="help_date_time">La hora se pone sola con internet. Aquí puedes cambiar la zona horaria o el formato de 24 horas.</string>
+    <string name="help_keyboard">El teclado que sale en pantalla al escribir con el mando.</string>
+    <string name="help_android_settings">Los ajustes completos de Android TV: apps, almacenamiento, accesibilidad, opciones para desarrolladores…</string>
+    <string name="help_factory_reset">Borra todo lo del proyector y lo deja como salió de la caja, con el launcher de fábrica. Android te pedirá confirmarlo.</string>
+    <string name="help_check_updates">FreeLumenOS se actualiza solo desde GitHub cada pocas horas. Pulsa OK para comprobarlo ahora.</string>
+    <string name="help_device_info">Cargando…</string>
+
+    <string name="info_freelumen">FreeLumenOS</string>
+    <string name="info_android">Android</string>
+    <string name="info_chip">Chip</string>
+    <string name="info_resolution">Resolución</string>
+    <string name="info_memory">Memoria</string>
+    <string name="info_storage">Almacenamiento</string>
+    <string name="info_mac">MAC Wi-Fi</string>
+    <string name="info_serial">Número de serie</string>
+    <string name="info_free_of">%1$s libres de %2$s</string>
+
+    <!-- Menú de apagado y apagado programado -->
+    <string name="power_title">¿Qué quieres hacer?</string>
+    <string name="power_off">Apagar</string>
+    <string name="power_off_sub">Del todo</string>
+    <string name="power_reboot">Reiniciar</string>
+    <string name="power_reboot_sub">Apagar y encender</string>
+    <string name="power_sleep">Reposo</string>
+    <string name="power_sleep_sub">Apagar la imagen</string>
+    <string name="sleep_title">El proyector se va a apagar</string>
+    <string name="sleep_count">Apagado programado: quedan %1$d segundos</string>
+    <string name="sleep_cancel_hint">Pulsa OK para seguir viendo</string>
+
+    <string name="update_checking">Buscando actualizaciones…</string>
+    <string name="update_none">Ya tienes la última versión de FreeLumenOS.</string>
+    <string name="update_failed">No se ha podido comprobar. ¿Hay conexión a internet?</string>
+
     <string name="corner_lt">Esquina superior izquierda</string>
     <string name="corner_rt">Esquina superior derecha</string>
     <string name="corner_rb">Esquina inferior derecha</string>

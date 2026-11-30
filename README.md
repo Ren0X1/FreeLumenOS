@@ -34,10 +34,10 @@ These projectors' firmware is signed with the **public AOSP platform test key** 
 | 1 | Prove a platform-signed app runs as system | ✅ |
 | 2 | Home screen: apps, inputs (HDMI, USB, screen mirroring), projector shortcuts, all-apps grid | ✅ |
 | 3 | Own projector screens replacing MagCubic's: position, keystone, corners, angle, zoom, picture | ✅ |
-| 3b | Own general settings (key sounds, screensaver, sleep timer, network, Bluetooth, about) | ⏳ |
+| 3b | Own general settings (screen sleep, sleep timer, key sounds, power menu, updates, about) | ✅ |
 | 4 | Debloat the Chinese services and retire MagCubic | ⏳ |
 
-Until phase 4, **MagCubic stays installed and enabled** as a fallback, and the projector shortcuts open its screens.
+Until phase 4, **MagCubic stays installed and enabled** as a fallback; FreeLumenOS no longer opens any of its screens.
 
 ---
 
@@ -101,7 +101,8 @@ Press **Home** on the remote. 🎉
 | **Apps** | Every app, alphabetically (the stock AppStore is just one more app; Play Store is the main store) |
 | **Entradas** | HDMI, USB, screen mirroring |
 | **Proyector** | Position, automatic keystone, corner editor, initial angle, keystone reset, zoom, picture mode, brightness, contrast, saturation, hue, sharpness |
-| **Ajustes** | General settings (MagCubic's screen until phase 3b) |
+| **Ajustes** | Wi-Fi, Bluetooth, screen sleep, sleep timer, key sounds, language, date, keyboard, Android settings, factory reset, check for updates, projector info |
+| ⏻ (Inicio, top right) | Power off, restart, standby |
 
 The Allwinner TV SDK that talks to the projector hardware (`AwTvDisplayManager`, `PQControl`, over HIDL) ships inside the stock launcher's APK, not in the system. FreeLumenOS loads just those classes from `/product/app/MagcubicOS/MagcubicOS.apk` — a read-only partition, so it stays there even when MagCubic is disabled — and none of MagCubic's own code runs.
 

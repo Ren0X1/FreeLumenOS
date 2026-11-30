@@ -42,23 +42,27 @@ final class Updater {
         running = true;
         p.edit().putLong("last", now).apply();
         Context app = a.getApplicationContext();
+        if (force) toast(app, app.getString(R.string.update_checking));
         new Thread(() -> {
             try {
-                check(app);
+                // force = el usuario lo ha pedido en Ajustes: decirle también si no hay nada nuevo
+                if (!check(app) && force) toast(app, app.getString(R.string.update_none));
             } catch (Exception e) {
                 // sin red, GitHub caído, límite de la API: se reintenta en la próxima ventana
+                if (force) toast(app, app.getString(R.string.update_failed));
             } finally {
                 running = false;
             }
         }, "updater").start();
     }
 
-    private static void check(Context c) throws Exception {
+    /** true si ha encontrado una versión nueva (y ha intentado instalarla). */
+    private static boolean check(Context c) throws Exception {
         String repo = c.getString(R.string.update_repo);
         JSONObject rel = new JSONObject(get("https://api.github.com/repos/" + repo + "/releases/latest"));
         String tag = rel.optString("tag_name", "").replaceFirst("^v", "");
         String mine = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
-        if (compare(tag, mine) <= 0) return;
+        if (compare(tag, mine) <= 0) return false;
 
         JSONArray assets = rel.getJSONArray("assets");
         String url = null, sha = null;
@@ -70,7 +74,7 @@ final class Updater {
                 break;
             }
         }
-        if (url == null || sha.isEmpty()) return;   // sin huella publicada no se instala nada
+        if (url == null || sha.isEmpty()) return false;   // sin huella publicada no se instala nada
 
         toast(c, c.getString(R.string.update_downloading, tag));
         File apk = new File(c.getCacheDir(), "update.apk");
@@ -78,10 +82,11 @@ final class Updater {
         if (!got.equalsIgnoreCase(sha)) {
             apk.delete();
             toast(c, c.getString(R.string.update_bad_hash));
-            return;
+            return true;
         }
         toast(c, c.getString(R.string.update_installing, tag));
         install(c, apk);
+        return true;
     }
 
     /** 1.2.3.f4 contra 1.2.10.f0: compara los números uno a uno. */
