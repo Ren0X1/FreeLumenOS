@@ -22,6 +22,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -66,8 +67,18 @@ def fetch_keys():
         dest = keys / name
         if not dest.exists():
             print("downloading", name)
-            with urllib.request.urlopen(KEY_URL.format(name)) as r:
-                dest.write_bytes(base64.b64decode(r.read()))
+            # android.googlesource.com answers 503 now and then (seen in CI): retry with backoff
+            for attempt in range(5):
+                try:
+                    with urllib.request.urlopen(KEY_URL.format(name), timeout=30) as r:
+                        dest.write_bytes(base64.b64decode(r.read()))
+                    break
+                except OSError as e:
+                    if attempt == 4:
+                        raise
+                    wait = 10 * (attempt + 1)
+                    print(f"  {e}; retrying in {wait}s")
+                    time.sleep(wait)
     der = pem_to_der((keys / "platform.x509.pem").read_text())
     digest = hashlib.sha256(der).hexdigest()
     if digest != PLATFORM_CERT_SHA256:
