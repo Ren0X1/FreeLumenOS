@@ -1,0 +1,38 @@
+# Allwinner H713 projector, MagCubic OS 1.0.13 (reports ADT-3, Android 14, firmware Projector.20251217)
+# Disabled with `pm disable-user --user 0`, never uninstalled. Undo: python tools/restore.py
+# Comment out (#) what you want to keep, then:
+#   python tools/debloat.py -f profiles/magcubic-h713.txt
+#
+# tools/debloat.py refuses on its own what the projector needs: Android core, the remote
+# (com.htc.htcbluetoothremotecontrol), keystone/focus (com.hysd.vafocus), video inputs
+# (com.softwinner.awlivetv, awsource, vis), the USB file browser, Play Store/Services,
+# the keyboard, and the factory menu (com.softwinner.tv.factorymenu: never even open it).
+#
+# Already disabled by the firmware: com.toofifi.lineserver, com.mphotool.usbcastserver.
+
+# --- Manufacturer firmware updates (Chinese OTA servers; can download and reboot on its own)
+com.htc.htcotaupdate
+
+# --- Preinstalled apps (optional)
+com.mobisystems.office                   # OfficeSuite
+com.tcl.browser                          # BrowseHere (TCL browser)
+com.android.music                        # Music player
+
+# --- Kept on purpose on this projector (uncomment to disable)
+# com.htc.storeos                        # stock AppStore: its "Upload APK from phone" page installs APKs
+# com.google.android.katniss             # Google voice search
+# com.htc.samescreen                     # screen mirroring hub (Duplicar pantalla)
+# com.softwinner.miracastReceiver        # Miracast
+# com.mphotool.airplay                   # AirPlay receiver
+# com.mphotool.dlna                      # DLNA renderer
+# com.android.toofifi                    # cast receiver + file player
+# com.ib.player                          # IPTV player
+
+# --- Unclear: decide after testing (they run at boot as system)
+# com.htc.closedialog                    # bundles a Chinese voice assistant (com.peasun.aispeech) and a RemoteControlService
+# com.htc.hyk_test                       # test app with a boot receiver
+
+# --- The stock launcher goes LAST, after the checklist, with:
+#   python tools/debloat.py --retire-magcubic com.htc.magcubicos
+# It runs Baidu Mobile Statistics on every start. Its APK stays on /product (read-only),
+# which is where FreeLumenOS loads the Allwinner hardware SDK from.
