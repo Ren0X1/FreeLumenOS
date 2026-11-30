@@ -146,6 +146,8 @@
     <string name="power_off_sub">Del todo</string>
     <string name="power_reboot">Reiniciar</string>
     <string name="power_reboot_sub">Apagar y encender</string>
+    <string name="power_sleep">Reposo</string>
+    <string name="power_sleep_sub">Luz y sonido fuera</string>
     <string name="sleep_title">El proyector se va a apagar</string>
     <string name="sleep_count">Apagado programado: quedan %1$d segundos</string>
     <string name="sleep_cancel_hint">Pulsa OK para seguir viendo</string>

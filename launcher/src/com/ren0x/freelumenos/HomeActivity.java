@@ -296,7 +296,9 @@ public class HomeActivity extends Activity {
             p.reset();
             p.root.setVisibility(View.GONE);
             content.addView(p.root, new FrameLayout.LayoutParams(-1, -1));
+            for (List<Tile> r : p.rows) for (Tile t : r) wireMouse(t);
         }
+        for (Tile t : rail) wireMouse(t);
         refreshStatus();
     }
 
@@ -885,7 +887,7 @@ public class HomeActivity extends Activity {
     // ------------------------------------------------------------------ menú de apagado
 
     private FrameLayout powerMenu;
-    private final Tile[] powerTiles = new Tile[2];
+    private final Tile[] powerTiles = new Tile[3];
     private int powerIdx;
 
     private void openPowerMenu() {
@@ -901,24 +903,75 @@ public class HomeActivity extends Activity {
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, -2);
         rl.topMargin = Ui.px(24);
         card.addView(r, rl);
-        // Sin "Reposo": este firmware ignora goToSleep (la imagen sigue encendida), así que solo
-        // se ofrece lo que funciona de verdad
-        int[][] items = {{R.drawable.ic_power, R.string.power_off}, {R.drawable.ic_reboot, R.string.power_reboot}};
-        Runnable[] acts = {() -> Sys.shutdown(this), () -> Sys.reboot(this)};
+        // Reposo no usa goToSleep (este firmware lo ignora): StandbyActivity apaga la lámpara
+        int[][] items = {{R.drawable.ic_power, R.string.power_off}, {R.drawable.ic_reboot, R.string.power_reboot}, {R.drawable.ic_energy, R.string.power_sleep}};
+        Runnable[] acts = {() -> Sys.shutdown(this), () -> Sys.reboot(this),
+                () -> { closePowerMenu(); startActivity(new Intent(this, StandbyActivity.class)); }};
         for (int i = 0; i < items.length; i++) {
             Tile t = quick(items[i][0], getString(items[i][1]));
-            t.subs.get(0).setText(i == 0 ? R.string.power_off_sub : R.string.power_reboot_sub);
+            t.subs.get(0).setText(i == 0 ? R.string.power_off_sub : i == 1 ? R.string.power_reboot_sub : R.string.power_sleep_sub);
             t.action = acts[i];
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.px(200), Ui.px(132));
             if (i > 0) lp.leftMargin = Ui.px(18);
             r.addView(t, lp);
             powerTiles[i] = t;
+            wireMouse(t);
         }
         powerMenu.addView(card, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
         root.addView(powerMenu, new FrameLayout.LayoutParams(-1, -1));
         powerIdx = 0;
         for (Tile t : powerTiles) t.setFocused(false);
         powerTiles[0].setFocused(true);
+    }
+
+    // ------------------------------------------------------------------ ratón
+
+    /**
+     * El mando tiene modo ratón: pasar por encima selecciona y el clic actúa. En selectores y
+     * deslizadores (sin acción propia) el clic sube el valor un paso. En el menú lateral, pasar
+     * por encima no cambia de página (sería muy brusco); el clic sí.
+     */
+    private void wireMouse(Tile t) {
+        t.setOnHoverListener((v, e) -> {
+            if (e.getAction() == android.view.MotionEvent.ACTION_HOVER_ENTER) focusTile(t, false);
+            return false;
+        });
+        t.setOnClickListener(v -> {
+            focusTile(t, true);
+            if (t.action != null) t.action.run();
+            else if (t.adjust != null) t.adjust.accept(1);
+        });
+    }
+
+    private void focusTile(Tile t, boolean click) {
+        if (powerMenu != null) {
+            for (int i = 0; i < powerTiles.length; i++) {
+                if (powerTiles[i] != t) continue;
+                powerTiles[powerIdx].setFocused(false);
+                powerIdx = i;
+                t.setFocused(true);
+            }
+            return;
+        }
+        for (int i = 0; i < rail.length; i++) {
+            if (rail[i] != t) continue;
+            if (click) showPage(i);
+            inRail = true;
+            railIndex = i;
+            setFocus(t);
+            return;
+        }
+        Page p = pages[page];
+        for (int r = 0; r < p.rows.size(); r++) {
+            int c = p.rows.get(r).indexOf(t);
+            if (c < 0) continue;
+            p.row = r;
+            p.col = c;
+            inRail = false;
+            setFocus(t);
+            p.memo[r] = c;
+            return;
+        }
     }
 
     private void closePowerMenu() {

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1.f0]
+
+### 🌙 Standby that works on this projector, and the remote's mouse mode
+- 🌙 **Reposo is back in the power menu, done the projector's way**: this firmware ignores Android's sleep, so FreeLumenOS switches the **lamp** off (`PrjScreen.set_led_power`, the call the stock Bluetooth speaker mode uses) and mutes the sound. Any key brings both back; the lamp is switched on again whenever that screen stops being in front, so you are never left in the dark.
+- 🖱️ **Mouse mode**: hovering selects and clicking opens, and on selectors and sliders a click moves the value one step.
+- 📋 The checklist is served by `tools/checklist_server.py`, which saves every tick to `docs/checklist-state.json` (Chrome does not keep the page's storage when it is opened from disk).
+
 ## [1.4.0.f0]
 
 ### ✅ Tested on the projector, end to end

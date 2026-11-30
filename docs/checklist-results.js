@@ -1,4 +1,4 @@
-// escrito por tools/selftest.py y las pruebas con webcam · 2026-11-30
+// escrito por tools/selftest.py y las pruebas con webcam · 2026-12-01
 window.AUTO_RESULTS = {
  "0-0": {
   "v": "ok",
@@ -91,10 +91,6 @@ window.AUTO_RESULTS = {
  "3-7": {
   "v": "ok",
   "note": "versión, memoria, MAC y número de serie visibles (captura 30)"
- },
- "4-0": {
-  "v": "ko",
-  "note": "no existe en este proyector: ignora el reposo de Android (sigue encendido); quitado del menú ⏻"
  },
  "4-1": {
   "v": "ok",
