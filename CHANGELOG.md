@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0.f0]
+
+### 🎛️ Own projector settings (phase 3, first part)
+- 🔆 **New Proyector page** replacing MagCubic's projection and picture menus, with an explanation of every setting beside the list.
+- 📐 **Shape**: mounting position (front, rear, ceiling front, ceiling rear), automatic keystone, **full-screen corner editor** (OK changes corner, arrows move it, Back saves), initial angle calibration and keystone reset with a second-press confirmation.
+- 🔍 **Zoom** from 100 % down in 20 steps, applied by the projector's own keystone service.
+- 🎨 **Picture**: mode (Standard, Cinema, Vivid, Custom), brightness, contrast, saturation, hue and sharpness, read live from the projector.
+- 🏠 Inicio shortcuts show the real values (keystone, corners, zoom, position, picture mode) and jump straight to the setting.
+- 🧹 Only features this model has: the stock config (`/oem/shortcuts.config`) turns off autofocus menus, obstacle avoidance and power modes, so they are gone from Inicio.
+- 🔌 HDMI now opens **HDMI2**, the port this model actually uses.
+- 🧩 The Allwinner TV SDK is loaded straight from the stock APK on the read-only `/product` partition instead of being copied: none of MagCubic's own code or telemetry runs.
+
 ## [1.0.0.f0]
 
 ### ✨ First release — the home screen (phase 2)

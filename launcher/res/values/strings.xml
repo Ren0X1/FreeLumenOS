@@ -39,8 +39,63 @@
     <string name="automatic">Automático</string>
     <string name="manual">Manual</string>
     <string name="adjust">Ajustar</string>
-    <string name="zoom_none">Sin reducir</string>
-    <string name="zoom_value">Reducida %1$s</string>
+    <string name="percent">%1$d %%</string>
+    <string name="corners">Esquinas</string>
+    <string name="corners_set">Ajustadas</string>
+    <string name="corners_none">Sin ajustar</string>
+    <string name="corners_auto_on">Trapecio automático</string>
+    <string name="corners_auto_on_long">Para mover las esquinas a mano, desactiva antes el trapecio automático.</string>
+    <string name="mount">Posición</string>
+    <string name="mount_front">Frontal</string>
+    <string name="mount_rear">Trasera</string>
+    <string name="mount_ceiling_front">Techo, frontal</string>
+    <string name="mount_ceiling_rear">Techo, trasera</string>
+
+    <!-- Página Proyector -->
+    <string name="proj_sub">Forma, tamaño y calidad de la imagen</string>
+    <string name="proj_keys">◀ ▶ cambian el valor · OK activa o abre · Atrás vuelve al menú</string>
+    <string name="group_shape">Forma</string>
+    <string name="group_size">Tamaño</string>
+    <string name="group_picture">Imagen</string>
+    <string name="auto_keystone">Trapecio automático</string>
+    <string name="corners_adjust">Ajustar esquinas</string>
+    <string name="init_angle">Calibrar ángulo inicial</string>
+    <string name="reset_keystone">Restablecer trapecio</string>
+    <string name="press_again">Pulsa OK otra vez para confirmar</string>
+    <string name="reset_done">Trapecio y escala restablecidos.</string>
+    <string name="picture_mode">Modo de imagen</string>
+    <string name="pic_standard">Estándar</string>
+    <string name="pic_cinema">Cine</string>
+    <string name="pic_vivid">Intenso</string>
+    <string name="pic_custom">Personalizado</string>
+    <string name="brightness">Brillo</string>
+    <string name="contrast">Contraste</string>
+    <string name="saturation">Saturación</string>
+    <string name="hue">Tono</string>
+    <string name="sharpness">Nitidez</string>
+    <string name="angle_running">Calibrando: no muevas el proyector…</string>
+    <string name="angle_done">Ángulo calibrado. Esta inclinación es ahora la recta.</string>
+    <string name="angle_failed">No se ha podido calibrar el ángulo en este proyector.</string>
+
+    <string name="help_mount">Dónde está colocado el proyector respecto a la pared. Si lo pones detrás de una pantalla translúcida o colgado del techo, elige esa posición y la imagen se girará o se verá en espejo para que salga derecha.</string>
+    <string name="help_auto_keystone">Endereza la imagen sola cuando el proyector está inclinado hacia arriba o hacia abajo, para que se vea rectangular. Desactívalo si prefieres ajustar las esquinas a mano.</string>
+    <string name="help_corners">Mueve cada esquina de la imagen por separado hasta que encaje en la pared o la pantalla. OK cambia de esquina, las flechas la mueven y Atrás guarda. Necesita el trapecio automático desactivado.</string>
+    <string name="help_init_angle">Pon el proyector sobre una superficie horizontal, apuntando de frente a la pared, y pulsa OK. Esa inclinación pasará a ser la recta para el trapecio automático. No lo muevas mientras calibra.</string>
+    <string name="help_reset">Quita todas las correcciones de esquinas y la escala, y deja la imagen como sale de la lente.</string>
+    <string name="help_zoom">Hace la imagen más pequeña sin mover el proyector, manteniendo la forma. Útil si se sale de la pantalla o de la pared.</string>
+    <string name="help_picture_mode">Estándar para el día a día, Cine con colores más suaves para la noche, e Intenso con más color y contraste. Si cambias el brillo o el color a mano, pasa a Personalizado.</string>
+    <string name="help_brightness">Lo claro que se ve la imagen. En una habitación oscura, bajarlo cansa menos la vista.</string>
+    <string name="help_contrast">La diferencia entre las partes claras y las oscuras.</string>
+    <string name="help_saturation">La intensidad de los colores. Al mínimo, la imagen se ve en blanco y negro.</string>
+    <string name="help_hue">Desplaza todos los colores hacia el verde o hacia el magenta. Normalmente se deja en el centro.</string>
+    <string name="help_sharpness">Lo marcados que se ven los bordes. Demasiada nitidez hace que se note el ruido.</string>
+
+    <string name="corner_lt">Esquina superior izquierda</string>
+    <string name="corner_rt">Esquina superior derecha</string>
+    <string name="corner_rb">Esquina inferior derecha</string>
+    <string name="corner_lb">Esquina inferior izquierda</string>
+    <string name="corner_help">Flechas: mover la esquina · OK: siguiente esquina · Atrás: guardar</string>
+    <string name="corner_value">horizontal %1$d · vertical %2$d</string>
 
     <string name="cannot_open">No se puede abrir %1$s</string>
 

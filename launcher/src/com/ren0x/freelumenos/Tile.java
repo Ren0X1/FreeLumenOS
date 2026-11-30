@@ -18,6 +18,10 @@ import java.util.List;
  */
 class Tile extends FrameLayout {
     Runnable action;
+    /** Izquierda/derecha cambian el valor (selectores y deslizadores); null = izquierda sale al menú. */
+    java.util.function.IntConsumer adjust;
+    /** Título y explicación para el panel lateral de la página Proyector. */
+    String helpTitle, help;
 
     Drawable bgNormal, bgFocused, bgCurrent;
     final List<TextView> titles = new ArrayList<>();

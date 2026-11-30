@@ -42,7 +42,9 @@ SERIAL = f"{HOST}:{PORT}"
 
 
 def adb(*args, check=False):
-    return subprocess.run([ADB, "-s", SERIAL, *args], capture_output=True, text=True, check=check)
+    # utf-8 explícito: en Windows la consola usa cp1252 y la salida del proyector trae chino
+    return subprocess.run([ADB, "-s", SERIAL, *args], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", check=check)
 
 
 def ensure_connected():

@@ -17,9 +17,9 @@ final class Stock {
     private static final String SET = MAGCUBIC + ".activity.settings.";
 
     static void hdmi(Context c) {
-        // MainActivity.startSource("HDMI1") de MagCubic
+        // MainActivity.startSource() de MagCubic
         Intent i = new Intent().setComponent(new ComponentName("com.softwinner.awlivetv", "com.softwinner.awlivetv.MainActivity"));
-        i.putExtra("input_source", "HDMI1");
+        i.putExtra("input_source", "HDMI2");   // este modelo: sourceList "HDMI2,USB" en /oem/shortcuts.config
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         start(c, i, "HDMI");
     }
