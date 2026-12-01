@@ -37,8 +37,26 @@ final class Firmware {
     /** La pantalla de inicio de MagCubic (solo ese componente; el resto de la app sigue). */
     static final ComponentName STOCK_HOME = new ComponentName("com.htc.magcubicos", "com.htc.magcubicos.activity.MainActivity");
 
+    /** Valores de fábrica de las mismas propiedades (backup/<fecha>/getprop.txt del proyector). */
+    private static final String S_ = "com.htc.magcubicos.activity.settings.";
+    private static final String[][] STOCK = {
+            {"persist.sys.homePackage", "com.htc.magcubicos"},
+            {"persist.sys.initPackage", "com.htc.magcubicos"},
+            {"persist.sys.initActivity", S_ + "InitAngleActivity"},
+            {"persist.sys.bt_class", S_ + "BluetoothActivity"},
+            {"persist.sys.wifi_class", S_ + "WifiActivity"},
+            {"persist.sys.manualkeystone_package", "com.htc.magcubicos"},
+            {"persist.sys.manualkeystone_class", S_ + "CorrectionActivity"},
+            {"persist.sys.settings_package", "com.htc.magcubicos"},
+            {"persist.sys.settings_class", S_ + "MainSettingActivity"},
+    };
+    private static final String PREFS = "firmware";
+
     /** Al arrancar el inicio: el firmware nos tiene que apuntar a nosotros, no a MagCubic. */
     static void claim(Context c) {
+        try {
+            if (c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("released", false)) return;
+        } catch (Exception ignored) {}
         for (String[] p : PROPS) {
             if (!p[1].equals(Stock.prop(p[0], ""))) Prop.set(p[0], p[1]);
         }
@@ -55,6 +73,29 @@ final class Firmware {
         } catch (Exception e) {
             android.util.Log.w("FreeLumenFirmware", "disable stock home", e);
         }
+    }
+
+    /**
+     * Devuelve el proyector a fábrica: pantalla de inicio de MagCubic activada otra vez y
+     * propiedades del firmware con sus valores originales. La shell de ADB no puede reactivar
+     * componentes de apps del sistema, así que lo hacemos nosotros (RestoreStockActivity).
+     * Después ya no se vuelven a reclamar, aunque FreeLumenOS se abra antes de desinstalarlo.
+     */
+    static void release(Context c) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("released", true).commit();
+        for (String[] p : STOCK) Prop.set(p[0], p[1]);
+        try {
+            c.getPackageManager().setComponentEnabledSetting(STOCK_HOME,
+                    PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
+        } catch (Exception e) {
+            android.util.Log.w("FreeLumenFirmware", "re-enable stock home", e);
+        }
+    }
+
+    /** Deshace release(): FreeLumenOS vuelve a quedarse el inicio y los botones del mando. */
+    static void reclaim(Context c) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("released", false).commit();
+        claim(c);
     }
 
     private Firmware() {}

@@ -180,6 +180,10 @@ jobs:
           name: FreeLumenOS v${{ steps.ver.outputs.new }}
           target_commitish: main
           body_path: NOTAS.md
+          # APK + instalación manual (scripts) + guía para agentes de IA, cada uno descargable suelto
           files: |
             ${{ env.APK }}
             ${{ env.ZIP }}
+            PROMPT.md
+            install/freelumenos-setup.bat
+            install/freelumenos-setup.sh

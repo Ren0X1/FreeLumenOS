@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0.f0]
+
+### ⚡ One-script install, and a guide for AI agents
+- ⚡ **`freelumenos-setup.bat` (Windows) and `freelumenos-setup.sh` (Linux/macOS)**, attached to every release: download adb if needed, check the projector model, back it up, make FreeLumenOS the home screen, disable the stock Chinese system one package at a time, wait for Android to save it, reboot and verify. `restore` puts everything back. Both were run end to end, install and restore, on the reference projector.
+- 🤖 **`PROMPT.md`**, attached to every release: the whole tested procedure for an AI coding agent, with the rules learned on the way (packages that must never be touched, the keystone fine-tune mode, the 15 s wait before rebooting…).
+- 🔁 **`RestoreStockActivity`**: the ADB shell cannot re-enable a system app's component, so FreeLumenOS gives MagCubic back its home screen and the remote's buttons itself; only the ADB shell can open it (it needs `WRITE_SECURE_SETTINGS`). `tools/restore.py --stock-launcher` uses it.
+- 🧹 Removed the design mockups and the old screenshot gallery script.
+
 ## [1.7.1.f0]
 
 ### 🧹 Phase 4 done: the Chinese system is retired

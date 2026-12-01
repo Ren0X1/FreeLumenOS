@@ -72,6 +72,15 @@
         <activity-alias android:name=".remote.Keystone" android:targetActivity=".RemoteActivity" android:exported="true" />
         <activity-alias android:name=".remote.Settings" android:targetActivity=".RemoteActivity" android:exported="true" />
 
+        <!-- Vuelta a fábrica, solo desde la shell de ADB (que tiene WRITE_SECURE_SETTINGS) -->
+        <activity
+            android:name=".RestoreStockActivity"
+            android:exported="true"
+            android:permission="android.permission.WRITE_SECURE_SETTINGS"
+            android:theme="@style/Overlay"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+
         <!-- Reposo: lámpara y sonido apagados, cualquier tecla los devuelve -->
         <activity
             android:name=".StandbyActivity"

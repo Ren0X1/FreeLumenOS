@@ -24,3 +24,9 @@ launcher/build/
 __pycache__/
 *.pyc
 docs/checklist-state.json
+
+# freelumenos-setup.{bat,sh}: what they download or write next to themselves
+install/backup-*/
+install/platform-tools/
+install/*.apk
+backup-*/

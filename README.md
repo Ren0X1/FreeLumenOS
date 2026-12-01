@@ -52,6 +52,26 @@ python tools/tv.py pm path com.htc.magcubicos       # the stock launcher is ther
 
 The platform key is the real test: if `pm install` of FreeLumenOS answers `INSTALL_FAILED_SHARED_USER_INCOMPATIBLE`, your firmware uses a private key and this cannot work.
 
+## ⚡ Easiest way: one script
+
+Every [release](https://github.com/Ren0X1/FreeLumenOS/releases) has three extra files:
+
+| File | For |
+|------|-----|
+| `freelumenos-setup.bat` | Windows |
+| `freelumenos-setup.sh` | Linux and macOS (`chmod +x` it first) |
+| `PROMPT.md` | Paste it into an AI coding agent (Claude Code…) and it does the whole job with you, step by step |
+
+1. Open ADB on the projector once (step 1️⃣ below: HY300 ADB Opener and pairing).
+2. Install the FreeLumenOS APK on the projector (its own "Upload APK from phone" page), **or** put
+   `FreeLumenOS-vX.apk` next to the script and it installs it for you.
+3. Run `freelumenos-setup.bat <projector-ip>` (or `./freelumenos-setup.sh <projector-ip>`).
+
+The script downloads `adb` if needed, checks it is the right projector, backs it up
+(`backup-<date>/`), makes FreeLumenOS the home screen, disables the stock Chinese system one package
+at a time (checking each), waits for Android to save it, reboots and verifies. Undo it all with
+`freelumenos-setup.bat restore <projector-ip>`. Both scripts were run end to end on the reference projector.
+
 ## 🚀 Quick start
 
 ### 1️⃣ Open ADB on the projector
@@ -114,11 +134,12 @@ Dock apps and hidden apps: `launcher/res/values/config.xml`.
 
 ## 🧯 Undoing it
 ```bash
-python tools/restore.py --stock-launcher      # firmware properties and Home back to MagCubic
+python tools/restore.py                       # re-enables every disabled package
+python tools/restore.py --stock-launcher      # FreeLumenOS gives MagCubic back its home screen and the remote's buttons
 python tools/tv.py pm uninstall com.ren0x.freelumenos
-python tools/tv.py pm enable com.htc.magcubicos/.activity.MainActivity
 ```
-If the last line is refused from the ADB shell, a factory reset brings MagCubic back as it shipped.
+Or `freelumenos-setup.bat restore <ip>`, which does the same. The ADB shell cannot re-enable a system
+app's component, so FreeLumenOS does it itself (`RestoreStockActivity`, which only the ADB shell can open).
 Then switch Wireless debugging off and check with `python tools/adb-closed.py <ip> <port>`.
 
 ## 📁 Layout
@@ -133,7 +154,9 @@ FreeLumenOS/
 │   │   └── Ui.java                 #    sizes (designed at 1280x720), colours, Outfit font
 │   └── res/values/config.xml       #    dock apps, hidden apps, renamed apps
 ├── tools/                          # 🧰 setup, backup, build_launcher, tv, adb-closed
-├── design/                         # 🎨 mockups and the telemetry write-up
+├── design/telemetria.html          # 🕵️ the telemetry write-up, with the decompiled code
+├── install/                        # ⚡ freelumenos-setup.bat / .sh (also attached to every release)
+├── PROMPT.md                       # 🤖 install guide for AI coding agents (also in every release)
 └── .github/workflows/release.yml   # 📦 version, tag, release and APK on every push
 ```
 

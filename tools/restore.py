@@ -39,11 +39,16 @@ def main():
     if "com.htc.magcubicos" in pkgs:
         print("set-home:", tv.shell(f"cmd package set-home-activity {STOCK_HOME}").strip())
     if "--stock-launcher" in sys.argv:
-        # Firmware properties FreeLumenOS points at itself (launcher/.../Firmware.java), back to stock
-        for key, value in STOCK_PROPS.items():
-            tv.shell(f"setprop {key} {value}")
+        # FreeLumenOS gives back MagCubic's home component and the firmware properties itself:
+        # the ADB shell cannot re-enable a system app's component (RestoreStockActivity).
+        tv.shell("pm enable --user 0 com.htc.magcubicos")
+        out = tv.shell("am start -W -n com.ren0x.freelumenos/.RestoreStockActivity")
+        if "Error" in out:
+            # FreeLumenOS already uninstalled: at least the properties
+            for key, value in STOCK_PROPS.items():
+                tv.shell(f"setprop {key} {value}")
         print("set-home:", tv.shell(f"cmd package set-home-activity {STOCK_HOME}").strip())
-        print("Stock launcher properties restored. Uninstall FreeLumenOS too or it takes them back on its next start.")
+        print("MagCubic is the launcher again. Uninstall FreeLumenOS with: python tools/tv.py pm uninstall com.ren0x.freelumenos")
         return
     if not args:
         LOG.write_text("")
