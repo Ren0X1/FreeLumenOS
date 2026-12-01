@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.1.0.f0]
+
+### ⭐ Choose your own apps, and the remote's power button opens FreeLumenOS
+- ⏻ **The remote's power button opens FreeLumenOS's power menu** (Power off, Restart, Standby) instead of the stock Chinese dialog: the firmware opens whatever `persist.sys.power_package/_class` name, and FreeLumenOS now claims them like the other remote buttons. Pressing it again closes the menu; holding it still powers off, as before.
+- 🌙 **Standby from the remote**: in standby (lamp and sound off) the power button brings the light back instead of opening the menu.
+- ⭐ **Your apps is yours**: hold OK on an app (or press Menu, or long-click with the mouse) to change it. On Home: move left, move right or remove. In Apps: add it to Your apps; if the row is full, pick which one it replaces. Empty slots show a **+** that takes you to Apps. The choice is kept across restarts and updates.
+- 🐞 An app no longer opens by itself when OK is released after choosing something in a menu (apps now open when OK is released, so holding it can show their options).
+- 🔁 `tools/restore.py --stock-launcher` also gives the power button back to the stock dialog.
+
 ## [2.0.0.f0]
 
 ### ⚡ One-script install, and a guide for AI agents

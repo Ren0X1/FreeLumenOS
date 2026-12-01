@@ -1,4 +1,4 @@
-// escrito por tools/selftest.py · 2026-12-01 (sin MagCubic)
+// escrito por tools/selftest.py · 2026-12-01 01:33
 window.AUTO_RESULTS = {
  "0-0": {
   "v": "ok",

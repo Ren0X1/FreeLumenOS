@@ -157,4 +157,21 @@
     <string name="corner_value">horizontal %1$d · vertical %2$d</string>
 
     <string name="cannot_open">Impossible d\'ouvrir %1$s</string>
+
+    <!-- apps favoritas -->
+    <string name="fav_left">Vers la gauche</string>
+    <string name="fav_left_sub">Plus tôt dans Tes apps</string>
+    <string name="fav_right">Vers la droite</string>
+    <string name="fav_right_sub">Plus loin dans Tes apps</string>
+    <string name="fav_remove">Retirer</string>
+    <string name="fav_remove_sub">De Tes apps</string>
+    <string name="fav_add">Ajouter à Tes apps</string>
+    <string name="fav_add_sub">Affichée sur l\'accueil</string>
+    <string name="fav_add_full_sub">Plein : choisis laquelle remplacer</string>
+    <string name="fav_open">Ouvrir</string>
+    <string name="fav_open_sub">Lancer l\'app</string>
+    <string name="fav_added">%1$s ajoutée à Tes apps</string>
+    <string name="fav_replace_title">Quelle app %1$s doit-elle remplacer ?</string>
+    <string name="fav_how">Maintiens OK sur une app pour l\'ajouter à Tes apps</string>
+    <string name="fav_add_slot">Ajouter une app</string>
 </resources>

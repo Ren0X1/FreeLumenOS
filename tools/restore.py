@@ -26,6 +26,8 @@ STOCK_PROPS = {   # values on the projector as shipped (backup/<date>/getprop.tx
     "persist.sys.manualkeystone_class": _S + "CorrectionActivity",
     "persist.sys.settings_package": "com.htc.magcubicos",
     "persist.sys.settings_class": _S + "MainSettingActivity",
+    "persist.sys.power_package": "com.htc.closedialog",
+    "persist.sys.power_class": "com.htc.closedialog.WeiMiMainActivity",
 }
 
 

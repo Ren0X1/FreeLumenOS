@@ -135,11 +135,17 @@ public class HomeActivity extends Activity {
     private void openFromRemote(Intent i) {
         String what = i == null ? null : i.getStringExtra(RemoteActivity.EXTRA_OPEN);
         if (what == null) return;
-        closePowerMenu();
+        // el botón de encendido nos pausa antes de llegar aquí (y la pausa cierra los menús)
+        boolean wasPower = (sheet != null && sheetIsPower)
+                || android.os.SystemClock.uptimeMillis() - powerClosedAt < 2000;
+        powerClosedAt = 0;
+        closeSheet();
         switch (what) {
             case "InitAngle": goToProjector(R_ANGLE); break;
             case "Keystone": if (editor == null) openEditor(); break;
             case "Settings": showPage(P_SET); focusContent(); break;
+            // botón de encendido: abre el menú; pulsarlo otra vez con el menú abierto lo cierra
+            case "Power": if (!wasPower) openPowerMenu(); break;
         }
     }
 
@@ -175,8 +181,10 @@ public class HomeActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        okDown = null;
+        if (sheet != null && sheetIsPower) powerClosedAt = android.os.SystemClock.uptimeMillis();
         if (editor != null) closeEditor();   // nunca dejar el editor de esquinas abierto sin guardar
-        closePowerMenu();
+        closeSheet();
     }
 
     @Override
@@ -384,7 +392,9 @@ public class HomeActivity extends Activity {
             LinearLayout cell = new LinearLayout(this);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setClipChildren(false);
-            Tile t = appTile(dockApps.get(i), 16);
+            App da = dockApps.get(i);
+            Tile t = appTile(da, 16);
+            t.longAction = () -> favoriteMenu(da);
             cell.addView(t, new LinearLayout.LayoutParams(-1, Ui.px(108)));
             TextView name = Ui.text(this, dockApps.get(i).label, 17, 500, Ui.TEXT);
             name.setGravity(Gravity.CENTER);
@@ -396,8 +406,32 @@ public class HomeActivity extends Activity {
             addCell(dockRow, cell, -1, 20, i == 0);
             dock.add(t);
         }
-        // huecos vacíos para que los banners no se estiren si hay pocas apps
-        for (int i = dockApps.size(); i < getResources().getInteger(R.integer.dock_size); i++) addCell(dockRow, new View(this), 108, 20, i == 0);
+        // huecos libres: un "+" que lleva a Apps, donde se añaden (y así los banners no se estiran)
+        for (int i = dockApps.size(); i < getResources().getInteger(R.integer.dock_size); i++) {
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setClipChildren(false);
+            Tile t = new Tile(this);
+            t.focusScale = 1.07f;
+            t.bgNormal = Ui.card(Ui.S1, 16);
+            t.bgFocused = Ui.round(Ui.TEXT, 16);
+            TextView plus = Ui.text(this, "+", 40, 300, Ui.DIM);
+            plus.setGravity(Gravity.CENTER);
+            t.addView(plus, new FrameLayout.LayoutParams(-1, -1));
+            t.titles.add(plus);
+            t.titleNormal = Ui.DIM;
+            t.action = () -> { showPage(P_APPS); pages[P_APPS].row = 0; pages[P_APPS].col = 0; focusContent(); };
+            cell.addView(t, new LinearLayout.LayoutParams(-1, Ui.px(108)));
+            TextView name = Ui.text(this, getString(R.string.fav_add_slot), 17, 500, Ui.TEXT);
+            name.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-1, -2);
+            nl.topMargin = Ui.px(14);
+            cell.addView(name, nl);
+            t.focusLabel = name;
+            t.apply();
+            addCell(dockRow, cell, -1, 20, i == 0);
+            dock.add(t);
+        }
         col.addView(dockRow, new LinearLayout.LayoutParams(-1, -2));
         if (!dock.isEmpty()) p.rows.add(dock);
 
@@ -566,7 +600,10 @@ public class HomeActivity extends Activity {
         col.setClipChildren(false);
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(Ui.text(this, getString(R.string.apps_title), 34, 500, Ui.TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
+        head.addView(Ui.text(this, getString(R.string.apps_title), 34, 500, Ui.TEXT), new LinearLayout.LayoutParams(-2, -2));
+        TextView hint = Ui.text(this, getString(R.string.fav_how), 15, 400, Ui.DIM);
+        hint.setPadding(Ui.px(20), Ui.px(8), Ui.px(12), 0);
+        head.addView(hint, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView count = Ui.text(this, getString(R.string.apps_count, apps.size()), 15, 400, 0xFFD5DAE1);
         count.setBackground(Ui.card(Ui.S1, 99));
         count.setPadding(Ui.px(16), 0, Ui.px(16), 0);
@@ -599,6 +636,7 @@ public class HomeActivity extends Activity {
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setClipChildren(false);
             Tile t = appTile(a, 14);
+            t.longAction = () -> appMenu(a);
             cell.addView(t, new LinearLayout.LayoutParams(-1, Ui.px(84)));
             TextView name = Ui.text(this, a.label, 15, 400, Ui.SUB);
             name.setGravity(Gravity.CENTER);
@@ -908,44 +946,160 @@ public class HomeActivity extends Activity {
         if (focused == infoTile && pages[page].helpText != null) pages[page].helpText.setText(infoTile.help);
     }
 
-    // ------------------------------------------------------------------ menú de apagado
+    // ------------------------------------------------------------------ menús (apagado, favoritas)
 
-    private FrameLayout powerMenu;
-    private final Tile[] powerTiles = new Tile[3];
-    private int powerIdx;
+    /** Menú flotante con una fila de opciones: el de apagado y el de las apps favoritas. */
+    private FrameLayout sheet;
+    private boolean sheetIsPower;
+    private long powerClosedAt;   // cuándo cerró una pausa el menú de apagado
+    private final List<Tile> sheetTiles = new ArrayList<>();
+    private int sheetIdx;
 
-    private void openPowerMenu() {
-        powerMenu = new FrameLayout(this);
-        powerMenu.setBackgroundColor(0xCC000000);
+    private void openSheet(String title, List<Tile> items, int width, int height) {
+        closeSheet();
+        sheet = new FrameLayout(this);
+        sheet.setBackgroundColor(0xCC000000);
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(Ui.card(Ui.S1, 24));
         card.setPadding(Ui.px(36), Ui.px(32), Ui.px(36), Ui.px(36));
         card.setClipChildren(false);
-        card.addView(Ui.text(this, getString(R.string.power_title), 26, 500, Ui.TEXT));
+        card.setClipToPadding(false);   // la opción con foco crece y no debe quedar cortada
+        card.addView(Ui.text(this, title, 26, 500, Ui.TEXT));
         LinearLayout r = row();
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, -2);
         rl.topMargin = Ui.px(24);
         card.addView(r, rl);
-        // Reposo no usa goToSleep (este firmware lo ignora): StandbyActivity apaga la lámpara
-        int[][] items = {{R.drawable.ic_power, R.string.power_off}, {R.drawable.ic_reboot, R.string.power_reboot}, {R.drawable.ic_energy, R.string.power_sleep}};
-        Runnable[] acts = {() -> Sys.shutdown(this), () -> Sys.reboot(this),
-                () -> { closePowerMenu(); startActivity(new Intent(this, StandbyActivity.class)); }};
-        for (int i = 0; i < items.length; i++) {
-            Tile t = quick(items[i][0], getString(items[i][1]));
-            t.subs.get(0).setText(i == 0 ? R.string.power_off_sub : i == 1 ? R.string.power_reboot_sub : R.string.power_sleep_sub);
-            t.action = acts[i];
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.px(200), Ui.px(132));
+        sheetTiles.clear();
+        for (int i = 0; i < items.size(); i++) {
+            Tile t = items.get(i);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.px(width), Ui.px(height));
             if (i > 0) lp.leftMargin = Ui.px(18);
             r.addView(t, lp);
-            powerTiles[i] = t;
+            sheetTiles.add(t);
             wireMouse(t);
         }
-        powerMenu.addView(card, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        root.addView(powerMenu, new FrameLayout.LayoutParams(-1, -1));
-        powerIdx = 0;
-        for (Tile t : powerTiles) t.setFocused(false);
-        powerTiles[0].setFocused(true);
+        sheet.addView(card, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        root.addView(sheet, new FrameLayout.LayoutParams(-1, -1));
+        sheetIsPower = false;
+        sheetIdx = 0;
+        for (Tile t : sheetTiles) t.setFocused(false);
+        if (!sheetTiles.isEmpty()) sheetTiles.get(0).setFocused(true);
+    }
+
+    private Tile option(int icon, int title, int sub, Runnable action) {
+        Tile t = quick(icon, getString(title));
+        t.subs.get(0).setText(sub);
+        t.action = action;
+        return t;
+    }
+
+    private void openPowerMenu() {
+        // Reposo no usa goToSleep (este firmware lo ignora): StandbyActivity apaga la lámpara
+        List<Tile> items = new ArrayList<>();
+        items.add(option(R.drawable.ic_power, R.string.power_off, R.string.power_off_sub, () -> Sys.shutdown(this)));
+        items.add(option(R.drawable.ic_reboot, R.string.power_reboot, R.string.power_reboot_sub, () -> Sys.reboot(this)));
+        items.add(option(R.drawable.ic_energy, R.string.power_sleep, R.string.power_sleep_sub,
+                () -> { closeSheet(); startActivity(new Intent(this, StandbyActivity.class)); }));
+        openSheet(getString(R.string.power_title), items, 200, 132);
+        sheetIsPower = true;
+    }
+
+    // ------------------------------------------------------------------ apps favoritas
+
+    /** Paquetes de "Tus apps", en orden. Hasta que el usuario las cambia, las de config.xml. */
+    private List<String> dockPackages() {
+        String saved = null;
+        try { saved = getSharedPreferences("ui", MODE_PRIVATE).getString("dock", null); } catch (Exception ignored) {}
+        if (saved == null) return Arrays.asList(getResources().getStringArray(R.array.dock_packages));
+        List<String> out = new ArrayList<>();
+        for (String pkg : saved.split(",")) if (!pkg.isEmpty()) out.add(pkg);
+        return out;
+    }
+
+    /** Lo que se ve ahora en "Tus apps" (las instaladas de la lista, hasta dock_size). */
+    private List<String> shownDock() {
+        List<String> out = new ArrayList<>();
+        for (App a : dockApps(loadApps())) out.add(a.pkg);
+        return out;
+    }
+
+    private void saveDock(List<String> pkgs, int keepPage, int row, int col) {
+        getSharedPreferences("ui", MODE_PRIVATE).edit().putString("dock", String.join(",", pkgs)).apply();
+        closeSheet();
+        buildPages();
+        showPage(keepPage);
+        Page p = pages[keepPage];
+        p.row = row;
+        p.col = col;
+        focusContent();
+    }
+
+    private static final int R_DOCK = 1;   // fila de "Tus apps" en Inicio
+
+    /** OK mantenido sobre una favorita de Inicio: moverla o quitarla. */
+    private void favoriteMenu(App a) {
+        List<String> dock = shownDock();
+        int i = dock.indexOf(a.pkg);
+        if (i < 0) return;
+        List<Tile> items = new ArrayList<>();
+        if (i > 0) items.add(option(R.drawable.ic_left, R.string.fav_left, R.string.fav_left_sub, () -> {
+            dock.remove(i); dock.add(i - 1, a.pkg); saveDock(dock, P_HOME, R_DOCK, i - 1);
+        }));
+        if (i < dock.size() - 1) items.add(option(R.drawable.ic_right, R.string.fav_right, R.string.fav_right_sub, () -> {
+            dock.remove(i); dock.add(i + 1, a.pkg); saveDock(dock, P_HOME, R_DOCK, i + 1);
+        }));
+        items.add(option(R.drawable.ic_remove, R.string.fav_remove, R.string.fav_remove_sub, () -> {
+            dock.remove(i); saveDock(dock, P_HOME, R_DOCK, i);
+        }));
+        openSheet(a.label, items, 200, 132);
+    }
+
+    /** OK mantenido sobre una app de la página Apps: añadirla a "Tus apps" o quitarla. */
+    private void appMenu(App a) {
+        List<String> dock = shownDock();
+        Page p = pages[P_APPS];
+        int row = p.row, col = p.col;
+        int max = getResources().getInteger(R.integer.dock_size);
+        List<Tile> items = new ArrayList<>();
+        items.add(option(R.drawable.ic_open, R.string.fav_open, R.string.fav_open_sub, () -> {
+            closeSheet(); Stock.start(this, a.launch, a.label);
+        }));
+        if (dock.contains(a.pkg)) {
+            items.add(option(R.drawable.ic_remove, R.string.fav_remove, R.string.fav_remove_sub, () -> {
+                dock.remove(a.pkg); saveDock(dock, P_APPS, row, col);
+            }));
+        } else if (dock.size() < max) {
+            items.add(option(R.drawable.ic_add, R.string.fav_add, R.string.fav_add_sub, () -> {
+                dock.add(a.pkg); saveDock(dock, P_APPS, row, col); toast(getString(R.string.fav_added, a.label));
+            }));
+        } else {
+            items.add(option(R.drawable.ic_add, R.string.fav_add, R.string.fav_add_full_sub, () -> replaceMenu(a, row, col)));
+        }
+        openSheet(a.label, items, 220, 132);
+        sheetIdx = 1;
+        sheetTiles.get(0).setFocused(false);
+        sheetTiles.get(1).setFocused(true);
+    }
+
+    /** "Tus apps" está lleno: elegir cuál cambiar por la nueva. */
+    private void replaceMenu(App a, int row, int col) {
+        List<String> dock = shownDock();
+        List<Tile> items = new ArrayList<>();
+        for (App old : dockApps(loadApps())) {
+            Tile t = appTile(old, 14);
+            t.action = () -> {
+                dock.set(dock.indexOf(old.pkg), a.pkg);
+                saveDock(dock, P_APPS, row, col);
+                toast(getString(R.string.fav_added, a.label));
+            };
+            items.add(t);
+        }
+        openSheet(getString(R.string.fav_replace_title, a.label), items, 170, 96);
+    }
+
+    private void toast(String text) {
+        android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_SHORT).show();
     }
 
     // ------------------------------------------------------------------ ratón
@@ -965,14 +1119,19 @@ public class HomeActivity extends Activity {
             if (t.action != null) t.action.run();
             else if (t.adjust != null) t.adjust.accept(1);
         });
+        if (t.longAction != null) t.setOnLongClickListener(v -> {
+            focusTile(t, false);
+            t.longAction.run();
+            return true;
+        });
     }
 
     private void focusTile(Tile t, boolean click) {
-        if (powerMenu != null) {
-            for (int i = 0; i < powerTiles.length; i++) {
-                if (powerTiles[i] != t) continue;
-                powerTiles[powerIdx].setFocused(false);
-                powerIdx = i;
+        if (sheet != null) {
+            int i = sheetTiles.indexOf(t);
+            if (i >= 0) {
+                sheetTiles.get(sheetIdx).setFocused(false);
+                sheetIdx = i;
                 t.setFocused(true);
             }
             return;
@@ -998,31 +1157,33 @@ public class HomeActivity extends Activity {
         }
     }
 
-    private void closePowerMenu() {
-        if (powerMenu == null) return;
-        root.removeView(powerMenu);
-        powerMenu = null;
+    private void closeSheet() {
+        okDown = null;
+        if (sheet == null) return;
+        root.removeView(sheet);
+        sheet = null;
+        sheetTiles.clear();
     }
 
-    private boolean powerMenuKey(KeyEvent e) {
+    private boolean sheetKey(KeyEvent e) {
         int k = e.getKeyCode();
         // Atrás cierra al soltar (si no, el "soltar" movería el foco de la página al menú)
         if (k == KeyEvent.KEYCODE_BACK) {
-            if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) closePowerMenu();
+            if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) closeSheet();
             return true;
         }
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
         if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) {
-            int n = powerIdx + (k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
-            if (n >= 0 && n < powerTiles.length) {
-                powerTiles[powerIdx].setFocused(false);
-                powerIdx = n;
-                powerTiles[n].setFocused(true);
+            int n = sheetIdx + (k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+            if (n >= 0 && n < sheetTiles.size()) {
+                sheetTiles.get(sheetIdx).setFocused(false);
+                sheetIdx = n;
+                sheetTiles.get(n).setFocused(true);
             }
             return true;
         }
         if ((k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) && e.getRepeatCount() == 0) {
-            powerTiles[powerIdx].action.run();
+            sheetTiles.get(sheetIdx).action.run();
             return true;
         }
         return true;   // el resto de teclas no salen del menú
@@ -1209,7 +1370,7 @@ public class HomeActivity extends Activity {
     private List<App> dockApps(List<App> apps) {
         List<App> out = new ArrayList<>();
         int max = getResources().getInteger(R.integer.dock_size);
-        for (String pkg : getResources().getStringArray(R.array.dock_packages)) {
+        for (String pkg : dockPackages()) {
             for (App a : apps) if (a.pkg.equals(pkg) && out.size() < max) out.add(a);
         }
         return out;
@@ -1349,15 +1510,16 @@ public class HomeActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (editor != null && editor.onKey(e)) return true;
-        if (powerMenu != null) return powerMenuKey(e);
+        if (sheet != null) return sheetKey(e);
+        if (k == KeyEvent.KEYCODE_MENU && !inRail && focused != null && focused.longAction != null) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) focused.longAction.run();
+            return true;
+        }
         boolean dpad = k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN || k == KeyEvent.KEYCODE_DPAD_LEFT
                 || k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER;
         if (!dpad) return super.dispatchKeyEvent(e);
+        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) return okKey(e);
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
-        if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) {
-            if (e.getRepeatCount() == 0 && focused != null && focused.action != null) focused.action.run();
-            return true;
-        }
         if (!inRail && focused != null && focused.adjust != null
                 && (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT)) {
             // selectores van de uno en uno; los deslizadores aceleran si se mantiene pulsado
@@ -1366,6 +1528,37 @@ public class HomeActivity extends Activity {
             return true;
         }
         if (inRail) moveRail(k); else moveContent(k);
+        return true;
+    }
+
+    private boolean okHeld;
+    /** La app sobre la que empezó la pulsación de OK: solo esa se abre al soltar. */
+    private Tile okDown;
+
+    /**
+     * OK: actúa al pulsar. En lo que tiene opciones (apps) actúa al soltar, y si se mantiene
+     * pulsado medio segundo abre sus opciones en vez de abrirse.
+     */
+    private boolean okKey(KeyEvent e) {
+        Tile t = focused;
+        if (t == null) return true;
+        boolean hasLong = !inRail && t.longAction != null;
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (e.getRepeatCount() == 0) {
+                okHeld = false;
+                okDown = hasLong ? t : null;
+                if (!hasLong && t.action != null) t.action.run();
+            } else if (hasLong && okDown == t && !okHeld && (e.isLongPress() || e.getRepeatCount() >= 10)) {
+                okHeld = true;
+                okDown = null;
+                t.longAction.run();
+            }
+            return true;
+        }
+        // el "soltar" de un OK pulsado en otro sitio (un menú, otra pantalla) no abre nada
+        if (e.getAction() == KeyEvent.ACTION_UP && hasLong && okDown == t && !okHeld && !e.isCanceled() && t.action != null) t.action.run();
+        okHeld = false;
+        okDown = null;
         return true;
     }
 

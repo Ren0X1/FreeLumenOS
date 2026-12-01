@@ -19,8 +19,13 @@ public class RemoteActivity extends Activity {
         switch (what) {
             case "Wifi": Sys.wifi(this); break;
             case "Bluetooth": Sys.bluetooth(this); break;
+            case "Power":
+                // en reposo, el botón de encendido solo devuelve la luz; si no, nuestro menú
+                if (StandbyActivity.wakeIfActive()) break;
+                // fall through
+
             default:
-                // InitAngle, Keystone, Settings: los abre el inicio
+                // InitAngle, Keystone, Settings, Power: los abre el inicio
                 startActivity(new Intent(this, HomeActivity.class)
                         .putExtra(EXTRA_OPEN, what)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));

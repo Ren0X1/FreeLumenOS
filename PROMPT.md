@@ -102,7 +102,8 @@ Check: `dumpsys package com.ren0x.freelumenos | grep -E "appId|versionName"` →
   storage is unlocked and then only accepts system-partition launchers; without this MagCubic comes
   back at every boot),
 - points the firmware's remote-button properties at itself (`persist.sys.homePackage`,
-  `initPackage`, `bt_class`, `wifi_class`, `manualkeystone_*`, `settings_*`),
+  `initPackage`, `bt_class`, `wifi_class`, `manualkeystone_*`, `settings_*`, `power_*`: the
+  power button then opens FreeLumenOS's power menu with Standby, not the stock dialog),
 - turns on Wireless debugging on the fixed port 5555 (`persist.adb.tcp.port`), and does it again
   after every reboot. From now on ADB comes back by itself; the opener is no longer needed:
   `adb shell pm uninstall com.lucca.hy300adb`.
@@ -134,11 +135,13 @@ in ~30 s). Then check:
 - `python tools/selftest.py`: drives FreeLumenOS with key presses and checks 24 things, putting
   every value back. All must be OK.
 - The remote's **settings button** (keycode 176) opens FreeLumenOS's Settings, not MagCubic's.
+- The remote's **power button** (a short press) opens FreeLumenOS's power menu; pressing it again closes it.
 
 ## 6. Hand over
 
 Tell me: the projector boots into FreeLumenOS; the language is in **Settings → FreeLumenOS
-language** (English, Español, Deutsch, Français; the choice is kept); it updates itself from GitHub
+language** (English, Español, Deutsch, Français; the choice is kept); holding OK on an app
+adds it to, moves it in or removes it from **Your apps**; it updates itself from GitHub
 (**Settings → Check for updates**); `tools/checklist_server.py` opens a local panel with the manual
 checks (HDMI with a source plugged in, USB drive, screen mirroring from a phone, sleep timer notice,
 the remote's focus button) for me to tick.

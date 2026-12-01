@@ -14,6 +14,8 @@ import android.content.pm.PackageManager;
  *   tecla 351  initPackage + bt_class             Bluetooth
  *   tecla 352  initPackage + wifi_class           Wi-Fi
  *   trapecio   manualkeystone_package + _class    ajuste manual de esquinas
+ *   encendido  power_package + power_class        botón de encendido (pulsación corta): de
+ *                                                 fábrica, el menú de closedialog
  *   (la tecla 348, trapecio automático, la resuelve el sistema solo)
  *
  * initPackage es el paquete de las tres primeras, así que todas tienen que ser nuestras: van a
@@ -32,6 +34,8 @@ final class Firmware {
             {"persist.sys.manualkeystone_class", R_ + "Keystone"},
             {"persist.sys.settings_package", PKG},
             {"persist.sys.settings_class", R_ + "Settings"},
+            {"persist.sys.power_package", PKG},
+            {"persist.sys.power_class", R_ + "Power"},
     };
 
     /** La pantalla de inicio de MagCubic (solo ese componente; el resto de la app sigue). */
@@ -49,6 +53,8 @@ final class Firmware {
             {"persist.sys.manualkeystone_class", S_ + "CorrectionActivity"},
             {"persist.sys.settings_package", "com.htc.magcubicos"},
             {"persist.sys.settings_class", S_ + "MainSettingActivity"},
+            {"persist.sys.power_package", "com.htc.closedialog"},
+            {"persist.sys.power_class", "com.htc.closedialog.WeiMiMainActivity"},
     };
     private static final String PREFS = "firmware";
 

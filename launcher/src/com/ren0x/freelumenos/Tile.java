@@ -18,6 +18,8 @@ import java.util.List;
  */
 class Tile extends FrameLayout {
     Runnable action;
+    /** Mantener OK pulsado (o la tecla Menú, o clic largo): opciones de esa cosa. */
+    Runnable longAction;
     /** Izquierda/derecha cambian el valor (selectores y deslizadores); null = izquierda sale al menú. */
     java.util.function.IntConsumer adjust;
     /** Título y explicación para el panel lateral de la página Proyector. */

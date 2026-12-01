@@ -157,4 +157,21 @@
     <string name="corner_value">horizontal %1$d · vertikal %2$d</string>
 
     <string name="cannot_open">%1$s kann nicht geöffnet werden</string>
+
+    <!-- apps favoritas -->
+    <string name="fav_left">Nach links</string>
+    <string name="fav_left_sub">Weiter vorn in Deine Apps</string>
+    <string name="fav_right">Nach rechts</string>
+    <string name="fav_right_sub">Weiter hinten in Deine Apps</string>
+    <string name="fav_remove">Entfernen</string>
+    <string name="fav_remove_sub">Aus Deine Apps</string>
+    <string name="fav_add">Zu Deine Apps</string>
+    <string name="fav_add_sub">Erscheint auf Start</string>
+    <string name="fav_add_full_sub">Voll: eine zum Ersetzen wählen</string>
+    <string name="fav_open">Öffnen</string>
+    <string name="fav_open_sub">App starten</string>
+    <string name="fav_added">%1$s zu Deine Apps hinzugefügt</string>
+    <string name="fav_replace_title">Welche App soll %1$s ersetzen?</string>
+    <string name="fav_how">OK auf einer App gedrückt halten, um sie zu Deine Apps hinzuzufügen</string>
+    <string name="fav_add_slot">App hinzufügen</string>
 </resources>

@@ -2,7 +2,7 @@
 
 ![Android 14](https://img.shields.io/badge/Android-14-3DDC84?style=flat-square&logo=android&logoColor=white) ![Java](https://img.shields.io/badge/Java-launcher-ED8B00?style=flat-square&logo=openjdk&logoColor=white) ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white) ![ADB](https://img.shields.io/badge/ADB-wireless%20debugging-34A853?style=flat-square&logo=android&logoColor=white) ![No Gradle](https://img.shields.io/badge/build-aapt2%20%2B%20d8%2C%20no%20Gradle-4D4D4D?style=flat-square) ![Allwinner H713](https://img.shields.io/badge/tested%20on-Allwinner%20H713%20projector-FFC65C?style=flat-square)
 
-> **Your cheap Chinese projector, without the Chinese telemetry.** A clean home screen that keeps every projector feature (HDMI, USB, keystone, focus, zoom, picture, power) and drops the stock launcher's Baidu tracking. Sibling of [LiquidTVOS](https://github.com/Ren0X1/LiquidTVOS). 🇪🇸 The interface is in Spanish.
+> **Your cheap Chinese projector, without the Chinese telemetry.** A clean home screen that keeps every projector feature (HDMI, USB, keystone, focus, zoom, picture, power) and drops the stock launcher's Baidu tracking. Sibling of [LiquidTVOS](https://github.com/Ren0X1/LiquidTVOS). In English, Español, Deutsch and Français.
 
 ![FreeLumenOS home](docs/screenshots/home.png)
 
@@ -119,7 +119,7 @@ Press **Home** on the remote. 🎉 From now on the projector boots straight into
 
 | Where | What |
 |-------|------|
-| **Inicio** | Wi-Fi, Bluetooth and power at the top · your apps · HDMI, USB, screen mirroring · keystone, focus, zoom, picture, power mode |
+| **Inicio** | Wi-Fi, Bluetooth and power at the top · your apps (hold OK on one to move or remove it; hold OK in Apps to add one) · HDMI, USB, screen mirroring · keystone, focus, zoom, picture, power mode |
 | **Apps** | Every app, alphabetically (the stock AppStore is just one more app; Play Store is the main store) |
 | **Entradas** | HDMI, USB, screen mirroring |
 | **Proyector** | Position, automatic keystone, corner editor, initial angle, keystone reset, zoom, picture mode, brightness, contrast, saturation, hue, sharpness |

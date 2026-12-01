@@ -25,6 +25,16 @@ public class StandbyActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private int savedVolume = -1;
     private boolean dark;
+    /** El reposo abierto ahora mismo, para que el botón de encendido lo pueda despertar. */
+    private static java.lang.ref.WeakReference<StandbyActivity> current = new java.lang.ref.WeakReference<>(null);
+
+    /** Botón de encendido del mando (llega por RemoteActivity, no como tecla): sale del reposo. */
+    static boolean wakeIfActive() {
+        StandbyActivity a = current.get();
+        if (a == null || a.isFinishing() || a.isDestroyed()) return false;
+        a.runOnUiThread(() -> a.wake(true));
+        return true;
+    }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -33,6 +43,7 @@ public class StandbyActivity extends Activity {
         View black = new View(this);
         black.setBackgroundColor(0xFF000000);
         setContentView(black);
+        current = new java.lang.ref.WeakReference<>(this);
         // si algo falla con la luz apagada, la encendemos antes de que el proceso muera
         Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
@@ -59,6 +70,7 @@ public class StandbyActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (current.get() == this) current.clear();
         lamp(true);
         super.onDestroy();
     }

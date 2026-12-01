@@ -71,6 +71,7 @@
         <activity-alias android:name=".remote.Wifi" android:targetActivity=".RemoteActivity" android:exported="true" />
         <activity-alias android:name=".remote.Keystone" android:targetActivity=".RemoteActivity" android:exported="true" />
         <activity-alias android:name=".remote.Settings" android:targetActivity=".RemoteActivity" android:exported="true" />
+        <activity-alias android:name=".remote.Power" android:targetActivity=".RemoteActivity" android:exported="true" />
 
         <!-- Vuelta a fábrica, solo desde la shell de ADB (que tiene WRITE_SECURE_SETTINGS) -->
         <activity
