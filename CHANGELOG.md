@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.8.0.f0]
+## [2.0.0.f0]
 
 ### ⚡ One-script install, and a guide for AI agents
 - ⚡ **`freelumenos-setup.bat` (Windows) and `freelumenos-setup.sh` (Linux/macOS)**, attached to every release: download adb if needed, check the projector model, back it up, make FreeLumenOS the home screen, disable the stock Chinese system one package at a time, wait for Android to save it, reboot and verify. `restore` puts everything back. Both were run end to end, install and restore, on the reference projector.
