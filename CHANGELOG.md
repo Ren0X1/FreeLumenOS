@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.2.0.f0]
+## [3.0.0.f0]
 
 ### 📁 Own Files, Free up memory and Upload APK: the last Chinese apps are gone
 - 📁 **Files**: FreeLumenOS's own file explorer, for internal storage and **USB sticks** (USB in Entradas opens it straight on the stick; it notices a stick being plugged in or pulled out). Folders first, details panel with a picture or app-icon preview, Back goes up a folder and comes back to where you were.
