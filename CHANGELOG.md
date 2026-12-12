@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.2.0.f0]
+
+### 📁 Own Files, Free up memory and Upload APK: the last Chinese apps are gone
+- 📁 **Files**: FreeLumenOS's own file explorer, for internal storage and **USB sticks** (USB in Entradas opens it straight on the stick; it notices a stick being plugged in or pulled out). Folders first, details panel with a picture or app-icon preview, Back goes up a folder and comes back to where you were.
+  - 🖼️ Photos open in a built-in viewer (⬅️➡️ previous and next); 🎬 video and 🎵 music in a built-in player (OK pause, ⬅️➡️ jump 10 s and more when held, ⬆️⬇️ previous and next file, media keys, plays the next file at the end).
+  - 📦 OK on an APK installs it, no Android prompt.
+  - Hold OK (or Menu): open with another app, **copy**, **move** (go to a folder, choose *Paste here*), **rename**, **delete** (asks first). Copies show their progress.
+- ⚡ **Free up memory**: RAM and storage bars, the apps open in the background with how much each takes, and **Free up**: closes them, clears every app's cache and says how much it freed. It never touches the remote, keystone, focus, video inputs, keyboard, Google services or the stock casting services.
+- 📲 **Upload APK**: the projector shows a QR; the phone (same Wi-Fi) opens a small page in its language, chooses one or more APKs, sees the upload progress and the result, and the projector installs them by itself. The web server only runs while the screen is open and only answers on the QR's random address; anything that isn't an APK is refused. The QR is drawn by FreeLumenOS's own encoder (no libraries).
+- 🧹 The stock **AppStore** (`com.htc.storeos`), **memory cleaner** (`com.htc.clearmemory`) and **HiFileManager** (`com.hisilicon.explorer`) are now in `profiles/magcubic-h713.txt` and the setup scripts, and Android's own *Files* is hidden from Apps.
+
+### 🗑️ Uninstall apps from the home screen
+- 🗑️ **Hold OK on an app** (in Apps or in Your apps) → **Uninstall**. FreeLumenOS asks first, with *Cancel* selected, then removes the app and its data without Android's extra confirmation screen (it holds `DELETE_PACKAGES` as a system app). Apps that came with the projector don't offer it.
+- ➖ Removing an app from Your apps now has its own icon, so it can't be confused with uninstalling.
+- 🖥️ `tools/checklist_server.py`: new **En directo** tab with the projector's screen live.
+
 ## [2.1.0.f0]
 
 ### ⭐ Choose your own apps, and the remote's power button opens FreeLumenOS

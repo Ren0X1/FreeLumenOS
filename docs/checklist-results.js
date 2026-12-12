@@ -1,4 +1,4 @@
-// escrito por tools/selftest.py · 2026-12-01 01:33
+// escrito por tools/selftest.py · 2026-12-12 15:01
 window.AUTO_RESULTS = {
  "0-0": {
   "v": "ok",
@@ -14,7 +14,7 @@ window.AUTO_RESULTS = {
  },
  "0-3": {
   "v": "ok",
-  "note": "primera app de la rejilla: com.htc.storeos/.MainActivity"
+  "note": "primera app de la rejilla: com.ren0x.pruebadesinstalar/android.app.Activity"
  },
  "0-4": {
   "v": "ok",
@@ -26,7 +26,7 @@ window.AUTO_RESULTS = {
  },
  "1-1": {
   "v": "ok",
-  "note": "USB abre el explorador (falta probar con una memoria): com.hisilicon.explorer/.activity.MainExplorerActivity"
+  "note": "USB abre Archivos de FreeLumenOS (falta probar con una memoria): com.ren0x.freelumenos/.FilesActivity"
  },
  "1-2": {
   "v": "ok",

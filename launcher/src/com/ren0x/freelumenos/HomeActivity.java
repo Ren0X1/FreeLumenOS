@@ -85,6 +85,7 @@ public class HomeActivity extends Activity {
 
     private static class App {
         String pkg, label;
+        boolean removable;   // instalada por el usuario (las de fábrica no se pueden desinstalar)
         Intent launch;
         Drawable banner, icon;
     }
@@ -175,6 +176,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onDestroy() {
         try { unregisterReceiver(receiver); } catch (Exception ignored) {}
+        try { unregisterReceiver(uninstallReceiver); } catch (Exception ignored) {}
         super.onDestroy();
     }
 
@@ -1049,9 +1051,10 @@ public class HomeActivity extends Activity {
         if (i < dock.size() - 1) items.add(option(R.drawable.ic_right, R.string.fav_right, R.string.fav_right_sub, () -> {
             dock.remove(i); dock.add(i + 1, a.pkg); saveDock(dock, P_HOME, R_DOCK, i + 1);
         }));
-        items.add(option(R.drawable.ic_remove, R.string.fav_remove, R.string.fav_remove_sub, () -> {
+        items.add(option(R.drawable.ic_minus, R.string.fav_remove, R.string.fav_remove_sub, () -> {
             dock.remove(i); saveDock(dock, P_HOME, R_DOCK, i);
         }));
+        if (a.removable) items.add(uninstallOption(a));
         openSheet(a.label, items, 200, 132);
     }
 
@@ -1066,7 +1069,7 @@ public class HomeActivity extends Activity {
             closeSheet(); Stock.start(this, a.launch, a.label);
         }));
         if (dock.contains(a.pkg)) {
-            items.add(option(R.drawable.ic_remove, R.string.fav_remove, R.string.fav_remove_sub, () -> {
+            items.add(option(R.drawable.ic_minus, R.string.fav_remove, R.string.fav_remove_sub, () -> {
                 dock.remove(a.pkg); saveDock(dock, P_APPS, row, col);
             }));
         } else if (dock.size() < max) {
@@ -1076,11 +1079,63 @@ public class HomeActivity extends Activity {
         } else {
             items.add(option(R.drawable.ic_add, R.string.fav_add, R.string.fav_add_full_sub, () -> replaceMenu(a, row, col)));
         }
+        if (a.removable) items.add(uninstallOption(a));
         openSheet(a.label, items, 220, 132);
         sheetIdx = 1;
         sheetTiles.get(0).setFocused(false);
         sheetTiles.get(1).setFocused(true);
     }
+
+    // ------------------------------------------------------------------ desinstalar
+
+    private static final String ACTION_UNINSTALLED = "com.ren0x.freelumenos.UNINSTALLED";
+
+    private Tile uninstallOption(App a) {
+        return option(R.drawable.ic_remove, R.string.uninstall, R.string.uninstall_sub, () -> confirmUninstall(a));
+    }
+
+    /** Desinstalar no tiene vuelta atrás: se pregunta, y la opción con foco es Cancelar. */
+    private void confirmUninstall(App a) {
+        List<Tile> items = new ArrayList<>();
+        items.add(option(R.drawable.ic_close, R.string.cancel, R.string.uninstall_keep_sub, this::closeSheet));
+        items.add(option(R.drawable.ic_remove, R.string.uninstall, R.string.uninstall_confirm_sub, () -> {
+            closeSheet();
+            uninstall(a);
+        }));
+        openSheet(getString(R.string.uninstall_title, a.label), items, 220, 132);
+    }
+
+    /**
+     * Somos app de sistema con DELETE_PACKAGES: PackageInstaller desinstala sin la pantalla de
+     * confirmación de Android (ya hemos preguntado nosotros). Al terminar, el aviso de
+     * PACKAGE_REMOVED rehace las páginas y la app desaparece de Apps y de Tus apps.
+     */
+    private void uninstall(App a) {
+        try {
+            Intent done = new Intent(ACTION_UNINSTALLED).setPackage(getPackageName()).putExtra("label", a.label);
+            android.app.PendingIntent pi = android.app.PendingIntent.getBroadcast(this, a.pkg.hashCode(), done,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_MUTABLE);
+            getPackageManager().getPackageInstaller().uninstall(a.pkg, pi.getIntentSender());
+        } catch (Exception e) {
+            android.util.Log.w("FreeLumenHome", "uninstall " + a.pkg, e);
+            toast(getString(R.string.uninstall_failed, a.label));
+        }
+    }
+
+    private final BroadcastReceiver uninstallReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            String label = i.getStringExtra("label");
+            int status = i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, -99);
+            if (status == android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                // no debería pasar siendo app de sistema; si pasa, que Android pregunte
+                Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
+                if (confirm != null) startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return;
+            }
+            toast(getString(status == android.content.pm.PackageInstaller.STATUS_SUCCESS
+                    ? R.string.uninstall_done : R.string.uninstall_failed, label));
+        }
+    };
 
     /** "Tus apps" está lleno: elegir cuál cambiar por la nueva. */
     private void replaceMenu(App a, int row, int col) {
@@ -1338,26 +1393,27 @@ public class HomeActivity extends Activity {
     private List<App> loadApps() {
         PackageManager pm = getPackageManager();
         Set<String> hidden = new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.hidden_packages)));
-        // nombres propios (y traducidos) para apps de fábrica con nombres mal traducidos
-        Map<String, String> names = new java.util.HashMap<>();
-        names.put("com.htc.clearmemory", getString(R.string.name_clearmemory));
-        names.put("com.htc.storeos", getString(R.string.name_appstore));
-        names.put("com.android.documentsui", getString(R.string.name_files));
         Map<String, App> byPkg = new LinkedHashMap<>();
         for (String cat : new String[]{Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
             Intent q = new Intent(Intent.ACTION_MAIN).addCategory(cat);
             for (ResolveInfo ri : pm.queryIntentActivities(q, 0)) {
                 ActivityInfo ai = ri.activityInfo;
-                if (hidden.contains(ai.packageName) || byPkg.containsKey(ai.packageName)) continue;
+                // de FreeLumenOS solo salen sus herramientas (Archivos, Liberar memoria, Subir APK);
+                // su clave es paquete/actividad para que cada una pueda ser favorita
+                boolean tool = ai.packageName.equals(getPackageName()) && !ai.name.endsWith(".HomeActivity");
+                String key = tool ? ai.packageName + "/" + ai.name : ai.packageName;
+                if ((hidden.contains(ai.packageName) && !tool) || byPkg.containsKey(key)) continue;
                 App a = new App();
-                a.pkg = ai.packageName;
-                a.label = names.containsKey(a.pkg) ? names.get(a.pkg) : String.valueOf(ri.loadLabel(pm)).trim();
+                a.pkg = key;
+                a.label = String.valueOf(ri.loadLabel(pm)).trim();
                 a.launch = new Intent(Intent.ACTION_MAIN).addCategory(cat)
                         .setComponent(new ComponentName(ai.packageName, ai.name))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-                try { a.banner = ai.loadBanner(pm); } catch (Exception ignored) {}
-                if (a.banner == null) try { a.banner = pm.getApplicationBanner(ai.packageName); } catch (Exception ignored) {}
+                // las herramientas usan su icono de color, no el banner de FreeLumenOS
+                if (!tool) try { a.banner = ai.loadBanner(pm); } catch (Exception ignored) {}
+                if (!tool && a.banner == null) try { a.banner = pm.getApplicationBanner(ai.packageName); } catch (Exception ignored) {}
                 a.icon = ri.loadIcon(pm);
+                a.removable = !tool && (ai.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) == 0;
                 byPkg.put(a.pkg, a);
             }
         }
@@ -1448,6 +1504,7 @@ public class HomeActivity extends Activity {
         pk.addAction(Intent.ACTION_PACKAGE_CHANGED);
         pk.addDataScheme("package");
         registerReceiver(receiver, pk);
+        registerReceiver(uninstallReceiver, new IntentFilter(ACTION_UNINSTALLED), Context.RECEIVER_NOT_EXPORTED);
         IntentFilter st = new IntentFilter();
         st.addAction(Intent.ACTION_TIME_TICK);
         st.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);

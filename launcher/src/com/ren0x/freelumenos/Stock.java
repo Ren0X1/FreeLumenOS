@@ -21,7 +21,8 @@ final class Stock {
     }
 
     static void usb(Context c) {
-        open(c, "com.hisilicon.explorer", "com.hisilicon.explorer.activity.MainExplorerActivity", c.getString(R.string.usb));
+        // nuestro explorador, abierto directamente en el pendrive si hay uno puesto
+        start(c, new Intent(c, FilesActivity.class).putExtra(FilesActivity.EXTRA_USB, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), c.getString(R.string.usb));
     }
 
     static void cast(Context c) {

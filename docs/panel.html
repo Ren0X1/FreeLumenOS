@@ -100,6 +100,7 @@
     <div class="tabs">
       <button class="tab" data-view="tests">Pruebas <span class="badge" id="tTests">–</span></button>
       <button class="tab" data-view="shots">Capturas <span class="badge" id="tShots">–</span></button>
+      <button class="tab" data-view="screen">En directo</button>
     </div>
     <div class="live"><span class="dot" id="dot"></span><span id="status">conectando…</span></div>
   </div>
@@ -121,6 +122,12 @@
       <button class="chip" data-f="ko">Con fallos</button>
     </div>
     <div id="list"></div>
+  </section>
+
+  <!-- ===================== EN DIRECTO ===================== -->
+  <section class="view" id="screen">
+    <div class="tools"><span class="count" id="liveInfo">esperando al proyector…</span></div>
+    <img id="liveImg" alt="Pantalla del proyector en directo" style="display:block;width:100%;max-width:1280px;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--line);background:#000">
   </section>
 
   <!-- ===================== CAPTURAS ===================== -->
@@ -335,11 +342,30 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") { lbIndex++; showLb(); }
 });
 
+// ---------- en directo: pide la siguiente captura en cuanto llega la anterior ----------
+let liveBusy = false;
+function liveLoop() {
+  if (liveBusy || !$("screen").classList.contains("on")) return;
+  liveBusy = true;
+  const img = new Image(), t0 = Date.now();
+  img.onload = () => {
+    $("liveImg").src = img.src;
+    $("liveInfo").textContent = "en directo · " + new Date().toLocaleTimeString() + " · " + (Date.now() - t0) + " ms";
+    liveBusy = false; setTimeout(liveLoop, 150);
+  };
+  img.onerror = () => {
+    $("liveInfo").textContent = "sin imagen: ¿proyector conectado por ADB? reintentando…";
+    liveBusy = false; setTimeout(liveLoop, 2000);
+  };
+  img.src = "/live.png?" + t0;
+}
+
 // ---------- pestañas ----------
 function show(view) {
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.view === view));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === view));
   if (view === "shots") { newest.clear(); renderShots(); }
+  if (view === "screen") liveLoop();
   try { localStorage.setItem("fl-panel-tab", view); } catch (e) {}
 }
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => show(t.dataset.view));

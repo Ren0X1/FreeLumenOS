@@ -98,7 +98,7 @@ def main():
     # ---------------------------------------------------------------- Entradas
     opens(1, 0, ["DPAD_DOWN", "DPAD_CENTER"], "awlivetv", "HDMI abre la entrada (falta ver la imagen con algo enchufado)")
     key("HOME", wait=2)
-    opens(1, 1, ["DPAD_DOWN", "DPAD_RIGHT", "DPAD_CENTER"], "explorer", "USB abre el explorador (falta probar con una memoria)")
+    opens(1, 1, ["DPAD_DOWN", "DPAD_RIGHT", "DPAD_CENTER"], "FilesActivity", "USB abre Archivos de FreeLumenOS (falta probar con una memoria)")
     opens(1, 2, ["DPAD_DOWN", "DPAD_RIGHT", "DPAD_RIGHT", "DPAD_CENTER"], "samescreen", "Duplicar pantalla abre (falta enviar desde el móvil)")
 
     # ---------------------------------------------------------------- Proyector

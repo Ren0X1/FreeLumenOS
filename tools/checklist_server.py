@@ -7,11 +7,15 @@
 - /state            GET/POST de las marcas de la lista -> docs/checklist-state.json (fuera de git)
 - /api/shots        lista de capturas de shots/ (nombre, fecha, tamaño), la más nueva primero
 - /shots/<archivo>  cada captura
+- /live.png         la pantalla del proyector ahora mismo (adb screencap; pestaña En directo)
 
 Abierta desde el disco (file://) Chrome puede no guardar nada; servida desde aquí cada marca
 se escribe al momento en el archivo, que es también donde Claude lee los resultados.
 """
 import json
+import subprocess
+import threading
+import time
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,6 +27,32 @@ SHOTS = ROOT / "shots"
 STATE = DOCS / "checklist-state.json"
 PORT = 8765
 IMAGES = {".png", ".jpg", ".jpeg", ".webp"}
+ADB = ROOT / "platform-tools" / ("adb.exe" if __import__("os").name == "nt" else "adb")
+_live = {"t": 0.0, "png": b""}
+_live_lock = threading.Lock()
+
+
+def device():
+    try:
+        cfg = json.loads((ROOT / "local.json").read_text(encoding="utf-8"))
+        return f"{cfg['host']}:{cfg.get('port', 5555)}"
+    except Exception:
+        return None
+
+
+def live_png():
+    """Una captura nueva como mucho cada medio segundo, la compartan las pestañas que la pidan."""
+    with _live_lock:
+        if time.time() - _live["t"] > 0.5:
+            cmd = [str(ADB)] + (["-s", device()] if device() else []) + ["exec-out", "screencap", "-p"]
+            try:
+                out = subprocess.run(cmd, capture_output=True, timeout=10).stdout
+                if out.startswith(b"\x89PNG"):
+                    _live["png"] = out
+            except Exception:
+                pass
+            _live["t"] = time.time()
+        return _live["png"]
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -51,6 +81,17 @@ class Handler(SimpleHTTPRequestHandler):
             files = [f for f in SHOTS.iterdir() if f.suffix.lower() in IMAGES and ".tmp." not in f.name and f.stat().st_size > 0]
             files.sort(key=lambda f: f.stat().st_mtime, reverse=True)
             self._json([{"name": f.name, "mtime": int(f.stat().st_mtime), "size": f.stat().st_size} for f in files])
+            return
+        if path == "/live.png":
+            body = live_png()
+            if not body:
+                self.send_error(503, "projector not reachable over ADB")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
             return
         if path.startswith("/shots/"):
             f = (SHOTS / path[len("/shots/"):]).resolve()

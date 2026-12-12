@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeLumenOS · Upload APK</title>
+<style>
+:root { color-scheme: dark; --bg:#07080a; --card:#15181c; --line:#262a31; --txt:#f3f5f8; --sub:#9aa3af; --amber:#ffc65c; --green:#5fd48a; --red:#ff7b72; }
+* { box-sizing: border-box }
+body { margin:0; min-height:100vh; background:var(--bg); color:var(--txt); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; justify-content:center; padding:28px 16px }
+main { width:100%; max-width:460px; display:grid; gap:18px; align-content:start }
+.brand { font-weight:600; font-size:15px; color:var(--sub) } .brand b { color:var(--txt) }
+h1 { font-size:28px; line-height:1.15; margin:0 }
+p { margin:0; color:var(--sub) }
+.pick { display:grid; place-items:center; gap:8px; text-align:center; padding:34px 16px; border:2px dashed var(--line); border-radius:18px; background:var(--card); cursor:pointer }
+.pick strong { font-size:18px } .pick span { color:var(--sub); font-size:14px }
+.pick:active { border-color:var(--amber) }
+input { display:none }
+.job { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; display:grid; gap:8px }
+.job .name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.job .state { font-size:14px; color:var(--sub) } .job .state.ok { color:var(--green) } .job .state.ko { color:var(--red) }
+.bar { height:6px; border-radius:3px; background:#2a2f37; overflow:hidden } .bar i { display:block; height:100%; width:0; background:var(--amber); transition:width .2s }
+.note { font-size:13px; color:#6b7380 }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><b>Free</b>Lumen<b>OS</b></div>
+  <h1 data-t="title">Install an app on the projector</h1>
+  <p data-t="lead">Choose an APK from this phone. It is sent over your Wi-Fi and installs by itself.</p>
+  <label class="pick" for="f"><strong data-t="pick">Choose APK</strong><span data-t="pickSub">You can choose several</span></label>
+  <input id="f" type="file" accept=".apk,application/vnd.android.package-archive" multiple>
+  <div id="jobs" style="display:grid;gap:10px"></div>
+  <p class="note" data-t="note">This page only works while "Upload APK" is open on the projector.</p>
+</main>
+<script>
+const T = {
+  en: { title:"Install an app on the projector", lead:"Choose an APK from this phone. It is sent over your Wi-Fi and installs by itself.", pick:"Choose APK", pickSub:"You can choose several", note:"This page only works while \"Upload APK\" is open on the projector.",
+        waiting:"Waiting…", sending:"Sending", installing:"Installing on the projector…", ok:"Installed: ", ko:"Not installed: ", notApk:"That file is not an APK", size:"File too large", lost:"Lost the projector. Is \"Upload APK\" still open?" },
+  es: { title:"Instala una app en el proyector", lead:"Elige un APK de este móvil. Viaja por tu Wi-Fi y se instala solo.", pick:"Elegir APK", pickSub:"Puedes elegir varios", note:"Esta página solo funciona mientras «Subir APK» está abierto en el proyector.",
+        waiting:"En cola…", sending:"Enviando", installing:"Instalando en el proyector…", ok:"Instalada: ", ko:"No se ha instalado: ", notApk:"Ese archivo no es un APK", size:"Archivo demasiado grande", lost:"Se ha perdido el proyector. ¿Sigue abierto «Subir APK»?" },
+  de: { title:"App auf dem Projektor installieren", lead:"Wähle eine APK auf diesem Handy. Sie geht über dein WLAN und installiert sich von selbst.", pick:"APK wählen", pickSub:"Auch mehrere möglich", note:"Diese Seite funktioniert nur, solange „APK hochladen“ auf dem Projektor offen ist.",
+        waiting:"Wartet…", sending:"Wird gesendet", installing:"Wird auf dem Projektor installiert…", ok:"Installiert: ", ko:"Nicht installiert: ", notApk:"Diese Datei ist keine APK", size:"Datei zu groß", lost:"Projektor nicht erreichbar. Ist „APK hochladen“ noch offen?" },
+  fr: { title:"Installer une app sur le projecteur", lead:"Choisis un APK sur ce téléphone. Il passe par ton Wi-Fi et s'installe tout seul.", pick:"Choisir un APK", pickSub:"Tu peux en choisir plusieurs", note:"Cette page ne fonctionne que si « Envoyer un APK » est ouvert sur le projecteur.",
+        waiting:"En attente…", sending:"Envoi", installing:"Installation sur le projecteur…", ok:"Installée : ", ko:"Non installée : ", notApk:"Ce fichier n'est pas un APK", size:"Fichier trop volumineux", lost:"Projecteur perdu. « Envoyer un APK » est-il toujours ouvert ?" },
+};
+const lang = (navigator.language || "en").slice(0, 2);
+const t = T[lang] || T.en;
+document.documentElement.lang = T[lang] ? lang : "en";
+document.querySelectorAll("[data-t]").forEach(e => e.textContent = t[e.dataset.t]);
+const BASE = "/@@TOKEN@@";
+const queue = [];
+let busy = false;
+
+document.getElementById("f").addEventListener("change", e => {
+  for (const file of e.target.files) queue.push(card(file));
+  e.target.value = "";
+  next();
+});
+
+function card(file) {
+  const el = document.createElement("div");
+  el.className = "job";
+  el.innerHTML = '<div class="name"></div><div class="bar"><i></i></div><div class="state"></div>';
+  el.querySelector(".name").textContent = file.name;
+  el.querySelector(".state").textContent = t.waiting;
+  document.getElementById("jobs").prepend(el);
+  return { file, el };
+}
+
+function setState(job, text, cls) {
+  const s = job.el.querySelector(".state");
+  s.textContent = text;
+  s.className = "state" + (cls ? " " + cls : "");
+}
+
+function next() {
+  if (busy || !queue.length) return;
+  busy = true;
+  const job = queue.shift();
+  const x = new XMLHttpRequest();
+  x.open("POST", BASE + "/upload");
+  x.setRequestHeader("X-Name", encodeURIComponent(job.file.name));
+  x.upload.onprogress = e => {
+    if (!e.lengthComputable) return;
+    const pct = Math.round(e.loaded * 100 / e.total);
+    job.el.querySelector(".bar i").style.width = pct + "%";
+    setState(job, t.sending + " · " + pct + " %");
+  };
+  x.onload = () => {
+    if (x.status === 200) { job.el.querySelector(".bar i").style.width = "100%"; setState(job, t.installing); follow(job); return; }
+    setState(job, x.status === 413 ? t.size : x.status === 415 ? t.notApk : t.ko + x.status, "ko");
+    busy = false; next();
+  };
+  x.onerror = () => { setState(job, t.lost, "ko"); busy = false; next(); };
+  x.send(job.file);
+}
+
+function follow(job) {
+  fetch(BASE + "/status", { cache: "no-store" }).then(r => r.json()).then(s => {
+    if (s.state === "done") {
+      if (s.message === "ok") setState(job, t.ok + (s.label || job.file.name), "ok");
+      else setState(job, t.ko + (s.message === "not_apk" ? t.notApk : s.message), "ko");
+      busy = false; next();
+    } else setTimeout(() => follow(job), 800);
+  }).catch(() => { setState(job, t.lost, "ko"); busy = false; next(); });
+}
+</script>
+</body>
+</html>

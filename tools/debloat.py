@@ -31,9 +31,9 @@ NEVER = {
     "com.android.bluetooth", "com.android.wifi.resources", "com.android.documentsui",
     # things you use every day
     "com.android.vending", "com.google.android.gms", "com.google.android.gsf", "com.android.inputmethod.latin",
-    # this projector: remote pairing, keystone/focus sensors, video inputs, file browser for USB
+    # this projector: remote pairing, keystone/focus sensors, video inputs
     "com.htc.htcbluetoothremotecontrol", "com.hysd.vafocus", "com.softwinner.awlivetv", "com.softwinner.awsource",
-    "com.softwinner.vis", "com.softwinner.awmanager", "com.hisilicon.explorer", "com.android.nfx",
+    "com.softwinner.vis", "com.softwinner.awmanager", "com.android.nfx",
     # focus button of the remote (ManualFocusService drives the lens motor), remote reconnect,
     # overheat check: all inside com.htc.closedialog
     "com.htc.closedialog",

@@ -37,7 +37,7 @@ These projectors' firmware is signed with the **public AOSP platform test key** 
 | 3b | Own general settings (screen sleep, sleep timer, key sounds, power menu, updates, about) | ✅ |
 | 4 | Debloat the Chinese services and retire MagCubic | ✅ |
 
-**MagCubic is retired** (`pm disable-user`, so `tools/restore.py` brings it back): no more Baidu statistics or MAC-reporting store, and the remote's settings button now opens FreeLumenOS's Settings. Its APK stays on the read-only `/product` partition, which is where FreeLumenOS loads the Allwinner hardware SDK from. Also disabled by `profiles/magcubic-h713.txt`: the Chinese OTA updater, OfficeSuite, BrowseHere and Music. All of it survives reboots, and `tools/selftest.py` passes without MagCubic.
+**MagCubic is retired** (`pm disable-user`, so `tools/restore.py` brings it back): no more Baidu statistics or MAC-reporting store, and the remote's settings button now opens FreeLumenOS's Settings. Its APK stays on the read-only `/product` partition, which is where FreeLumenOS loads the Allwinner hardware SDK from. Also disabled by `profiles/magcubic-h713.txt`: the Chinese OTA updater, OfficeSuite, BrowseHere, Music, and the stock AppStore, memory cleaner and HiFileManager, which FreeLumenOS replaces with its own tools. All of it survives reboots, and `tools/selftest.py` passes without MagCubic.
 
 ---
 
@@ -119,12 +119,18 @@ Press **Home** on the remote. 🎉 From now on the projector boots straight into
 
 | Where | What |
 |-------|------|
-| **Inicio** | Wi-Fi, Bluetooth and power at the top · your apps (hold OK on one to move or remove it; hold OK in Apps to add one) · HDMI, USB, screen mirroring · keystone, focus, zoom, picture, power mode |
-| **Apps** | Every app, alphabetically (the stock AppStore is just one more app; Play Store is the main store) |
+| **Inicio** | Wi-Fi, Bluetooth and power at the top · your apps (hold OK on one to move or remove it; hold OK in Apps to add or uninstall one) · HDMI, USB, screen mirroring · keystone, focus, zoom, picture, power mode |
+| **Apps** | Every app, alphabetically, plus FreeLumenOS's own **Files**, **Free up memory** and **Upload APK** |
 | **Entradas** | HDMI, USB, screen mirroring |
 | **Proyector** | Position, automatic keystone, corner editor, initial angle, keystone reset, zoom, picture mode, brightness, contrast, saturation, hue, sharpness |
 | **Ajustes** | Wi-Fi, Bluetooth, screen sleep, sleep timer, key sounds, language, date, keyboard, Android settings, factory reset, check for updates, projector info |
 | ⏻ (Inicio, top right) | Power off, restart, standby |
+
+| Own tools | Replaces | What |
+|-----------|----------|------|
+| 📁 **Files** | HiFileManager (`com.hisilicon.explorer`) | Internal storage and USB sticks (USB in Entradas opens it on the stick). Photo viewer, video and music player (OK pause, ⬅️➡️ jump 10 s, ⬆️⬇️ previous and next file), installs APKs; hold OK to open with another app, copy, move, rename or delete |
+| ⚡ **Free up memory** | `com.htc.clearmemory` | RAM and storage use, the apps open in the background and how much each takes; **Free up** closes them and clears every app's cache, then says how much it freed. Never touches the remote, keystone, inputs or Google services |
+| 📲 **Upload APK** | the stock AppStore (`com.htc.storeos`) | Shows a QR; scan it with the phone (same Wi-Fi), choose one or more APKs and they install by themselves. The little web server only runs while the screen is open, and only answers on the QR's secret address |
 
 The Allwinner TV SDK that talks to the projector hardware (`AwTvDisplayManager`, `PQControl`, over HIDL) ships inside the stock launcher's APK, not in the system. FreeLumenOS loads just those classes from `/product/app/MagcubicOS/MagcubicOS.apk` — a read-only partition, so it stays there even when MagCubic is disabled — and none of MagCubic's own code runs.
 
@@ -151,6 +157,9 @@ FreeLumenOS/
 │   │   ├── HomeActivity.java       #    side menu, pages, deterministic remote
 │   │   ├── Tile.java               #    anything the remote can select
 │   │   ├── Stock.java              #    HDMI, USB, projector screens, system properties
+│   │   ├── FilesActivity.java      #    file explorer (internal + USB), MediaActivity viewer/player
+│   │   ├── CleanerActivity.java    #    free up memory
+│   │   ├── ApkDropActivity.java    #    upload APK: DropServer (HTTP) + Qr (own QR encoder)
 │   │   └── Ui.java                 #    sizes (designed at 1280x720), colours, Outfit font
 │   └── res/values/config.xml       #    dock apps, hidden apps, renamed apps
 ├── tools/                          # 🧰 setup, backup, build_launcher, tv, adb-closed

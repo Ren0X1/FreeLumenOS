@@ -23,5 +23,9 @@
         <item>com.hisilicon.explorer</item>
         <item>com.htc.samescreen</item>
         <item>com.softwinner.miracastReceiver</item>
+        <!-- sustituidas por las herramientas propias de FreeLumenOS -->
+        <item>com.android.documentsui</item>
+        <item>com.htc.clearmemory</item>
+        <item>com.htc.storeos</item>
     </string-array>
 </resources>

@@ -16,7 +16,7 @@ cd /d "%~dp0"
 
 set "FL=com.ren0x.freelumenos"
 set "STOCK=com.htc.magcubicos"
-set "DEBLOAT=com.htc.htcotaupdate com.mobisystems.office com.tcl.browser com.android.music"
+set "DEBLOAT=com.htc.htcotaupdate com.mobisystems.office com.tcl.browser com.android.music com.htc.storeos com.htc.clearmemory com.hisilicon.explorer"
 
 set "MODE=setup"
 set "IP=%~1"

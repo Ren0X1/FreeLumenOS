@@ -15,7 +15,7 @@ cd "$(dirname "$0")"
 
 FL=com.ren0x.freelumenos
 STOCK=com.htc.magcubicos
-DEBLOAT="com.htc.htcotaupdate com.mobisystems.office com.tcl.browser com.android.music"
+DEBLOAT="com.htc.htcotaupdate com.mobisystems.office com.tcl.browser com.android.music com.htc.storeos com.htc.clearmemory com.hisilicon.explorer"
 
 MODE=setup
 if [ "${1:-}" = "restore" ]; then MODE=restore; shift; fi

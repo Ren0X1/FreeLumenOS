@@ -42,9 +42,13 @@ before going on.
 - **Never disable**: `com.htc.closedialog` (it holds the remote's **focus button**, Bluetooth remote
   reconnect and the overheat check), `com.hysd.vafocus` (automatic keystone: camera and tilt
   sensor), `com.htc.htcbluetoothremotecontrol` (remote pairing), `com.softwinner.awlivetv`,
-  `com.softwinner.awsource`, `com.softwinner.vis` (video inputs), `com.hisilicon.explorer` (USB),
+  `com.softwinner.awsource`, `com.softwinner.vis` (video inputs),
   `com.android.vending`, `com.google.android.gms`, `com.google.android.gsf`, the keyboard, or any
   Android core package. `tools/debloat.py` refuses all of them on its own: use it, not raw `pm`.
+- **HDMI crashes after a soft reboot**: if only Android restarted (a system_server watchdog, e.g.
+  after ADB pairing) the native `tvserver` keeps running and the HDMI inputs are not registered
+  again (`dumpsys tv_input` shows an empty `mInputMap`), so `com.softwinner.awlivetv` crashes on
+  open. A full `adb reboot` fixes it; it is not caused by FreeLumenOS.
 - **Never send blind key presses into the stock MagCubic menus** to explore them: Right/Left on its
   rows change projector settings (zoom, keystone) without asking.
 - **Automatic keystone has a fine-tune mode**: right after it is switched on, the firmware takes
@@ -115,9 +119,12 @@ python tools/debloat.py -f profiles/magcubic-h713.txt
 python tools/debloat.py --retire-magcubic com.htc.magcubicos
 ```
 The profile disables `com.htc.htcotaupdate` (Chinese OTA, also started by the framework itself),
-`com.mobisystems.office`, `com.tcl.browser` and `com.android.music`. Ask me first whether I want
-to keep any of those three apps; keep the AppStore (`com.htc.storeos`: its "Upload APK from phone"
-page installs APKs), Google voice search and screen mirroring unless I say otherwise.
+`com.mobisystems.office`, `com.tcl.browser` and `com.android.music`, plus the three stock tools
+FreeLumenOS replaces with its own: the AppStore `com.htc.storeos` (→ **Upload APK**, a QR the phone
+scans to send an APK), `com.htc.clearmemory` (→ **Free up memory**) and the HiFileManager
+`com.hisilicon.explorer` (→ **Files**, internal storage and USB sticks). Ask me first whether I want
+to keep OfficeSuite, the browser or the music player; keep Google voice search and screen
+mirroring unless I say otherwise.
 MagCubic goes last: it runs **Baidu Mobile Statistics** on every start and its app store sends the
 network **MAC address** as a device ID. Its APK stays on the read-only `/product` partition, where
 FreeLumenOS loads the Allwinner hardware SDK from, so disabling it does not break any projector control.
@@ -141,7 +148,7 @@ in ~30 s). Then check:
 
 Tell me: the projector boots into FreeLumenOS; the language is in **Settings → FreeLumenOS
 language** (English, Español, Deutsch, Français; the choice is kept); holding OK on an app
-adds it to, moves it in or removes it from **Your apps**; it updates itself from GitHub
+adds it to, moves it in or removes it from **Your apps**, or uninstalls it; it updates itself from GitHub
 (**Settings → Check for updates**); `tools/checklist_server.py` opens a local panel with the manual
 checks (HDMI with a source plugged in, USB drive, screen mirroring from a phone, sleep timer notice,
 the remote's focus button) for me to tick.

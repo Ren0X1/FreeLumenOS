@@ -5,7 +5,7 @@
 #
 # tools/debloat.py refuses on its own what the projector needs: Android core, the remote
 # (com.htc.htcbluetoothremotecontrol), keystone/focus (com.hysd.vafocus), video inputs
-# (com.softwinner.awlivetv, awsource, vis), the USB file browser, Play Store/Services,
+# (com.softwinner.awlivetv, awsource, vis), Play Store/Services,
 # the keyboard, and the factory menu (com.softwinner.tv.factorymenu: never even open it).
 #
 # Already disabled by the firmware: com.toofifi.lineserver, com.mphotool.usbcastserver.
@@ -18,8 +18,12 @@ com.mobisystems.office                   # OfficeSuite
 com.tcl.browser                          # BrowseHere (TCL browser)
 com.android.music                        # Music player
 
+# --- Replaced by FreeLumenOS's own tools (Files, Free up memory, Upload APK)
+com.htc.storeos                          # stock AppStore → FreeLumenOS "Upload APK" (QR, from the phone)
+com.htc.clearmemory                      # stock memory cleaner → FreeLumenOS "Free up memory"
+com.hisilicon.explorer                   # HiFileManager → FreeLumenOS "Files" (internal storage and USB sticks)
+
 # --- Kept on purpose on this projector (uncomment to disable)
-# com.htc.storeos                        # stock AppStore: its "Upload APK from phone" page installs APKs
 # com.google.android.katniss             # Google voice search
 # com.htc.samescreen                     # screen mirroring hub (Duplicar pantalla)
 # com.softwinner.miracastReceiver        # Miracast
