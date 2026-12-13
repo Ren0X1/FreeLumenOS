@@ -17,6 +17,10 @@ import android.content.pm.PackageManager;
  *   encendido  power_package + power_class        botón de encendido (pulsación corta): de
  *                                                 fábrica, el menú de closedialog
  *   (la tecla 348, trapecio automático, la resuelve el sistema solo)
+ *   persist.sys.usb0device                        el único puerto USB: 1 = modo dispositivo (para
+ *                                                 un PC por cable; así viene de fábrica), 0 = host
+ *                                                 (lee pendrives). init.sun50iw15p1.usb.rc lo
+ *                                                 aplica al cambiar. ADB va por Wi-Fi, no lo usa.
  *
  * initPackage es el paquete de las tres primeras, así que todas tienen que ser nuestras: van a
  * alias de RemoteActivity. tools/restore.py las devuelve a MagCubic.
@@ -36,6 +40,7 @@ final class Firmware {
             {"persist.sys.settings_class", R_ + "Settings"},
             {"persist.sys.power_package", PKG},
             {"persist.sys.power_class", R_ + "Power"},
+            {"persist.sys.usb0device", "0"},
     };
 
     /** La pantalla de inicio de MagCubic (solo ese componente; el resto de la app sigue). */
@@ -55,6 +60,7 @@ final class Firmware {
             {"persist.sys.settings_class", S_ + "MainSettingActivity"},
             {"persist.sys.power_package", "com.htc.closedialog"},
             {"persist.sys.power_class", "com.htc.closedialog.WeiMiMainActivity"},
+            {"persist.sys.usb0device", "1"},
     };
     private static final String PREFS = "firmware";
 

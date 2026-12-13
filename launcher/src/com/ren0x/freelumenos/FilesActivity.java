@@ -45,7 +45,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Explorador de archivos de FreeLumenOS: almacenamiento interno y memorias USB.
+ * Explorador de archivos de FreeLumenOS. Archivos navega el almacenamiento interno; UsbActivity
+ * (la misma pantalla, en su propia tarea) navega solo las memorias USB.
  *
  * OK abre (carpeta, foto, vídeo, música o instala el APK), Atrás sube de carpeta, mantener OK
  * o la tecla Menú da las opciones (abrir con otra app, copiar, mover, renombrar, borrar).
@@ -53,7 +54,6 @@ import java.util.concurrent.Executors;
  * destino y la primera fila pasa a ser "Pegar aquí".
  */
 public class FilesActivity extends ToolActivity {
-    static final String EXTRA_USB = "usb";
 
     /** Un sitio donde guardar cosas: el almacenamiento interno o una memoria USB. */
     private static final class Root {
@@ -80,8 +80,10 @@ public class FilesActivity extends ToolActivity {
     private TextView dName, dKind, dInfo;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
-    private File clip;           // lo que se va a pegar
-    private boolean clipMove;
+    // lo que se va a pegar: compartido, para copiar del USB a Archivos y al revés
+    private static File clip;
+    private static boolean clipMove;
+    private boolean usbMode;
     private final List<String> memo = new ArrayList<>();   // posición por carpeta al volver
 
     @Override
@@ -89,7 +91,8 @@ public class FilesActivity extends ToolActivity {
         super.onCreate(b);
         // "Abrir con otra app" pasa rutas file:// (no hay FileProvider sin AndroidX)
         android.os.StrictMode.setVmPolicy(new android.os.StrictMode.VmPolicy.Builder().build());
-        title.setText(R.string.files_title);
+        usbMode = this instanceof UsbActivity;
+        title.setText(usbMode ? R.string.usb : R.string.files_title);
 
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
@@ -154,33 +157,32 @@ public class FilesActivity extends ToolActivity {
         f.addAction(Intent.ACTION_MEDIA_REMOVED);
         f.addAction(Intent.ACTION_MEDIA_EJECT);
         f.addDataScheme("file");
-        registerReceiver(media, f);
+        if (usbMode) registerReceiver(media, f);
 
         loadRoots();
-        Root usb = null;
-        for (Root r : roots) if (r.usb) { usb = r; break; }
-        if (getIntent().getBooleanExtra(EXTRA_USB, false) && usb != null) go(usb, usb.dir);
-        else if (roots.size() == 1) go(roots.get(0), roots.get(0).dir);
+        if (roots.isEmpty()) {   // USB sin ninguna memoria puesta: se avisa y no se abre
+            toast(getString(R.string.files_no_usb));
+            finish();
+        } else if (roots.size() == 1) go(roots.get(0), roots.get(0).dir);
         else showRoots();
     }
 
     @Override
     protected void onDestroy() {
-        try { unregisterReceiver(media); } catch (Exception ignored) {}
+        if (usbMode) try { unregisterReceiver(media); } catch (Exception ignored) {}
         bg.shutdownNow();
         super.onDestroy();
     }
 
-    /** Pendrive puesto o quitado: si estábamos dentro y ya no está, volvemos a los sitios. */
+    /** Pendrive puesto o quitado: si estábamos dentro y ya no está, se vuelve atrás o se cierra. */
     private final BroadcastReceiver media = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             main.postDelayed(() -> {
                 loadRoots();
-                if (dir == null) showRoots();
-                else if (currentRoot != null && currentRoot.usb && !dir.exists()) {
-                    toast(getString(R.string.files_usb_gone));
-                    showRoots();
-                }
+                boolean gone = currentRoot != null && !currentRoot.dir.exists();
+                if (gone) toast(getString(R.string.files_usb_gone));
+                if (roots.isEmpty()) finish();
+                else if (dir == null || gone) { if (roots.size() == 1) go(roots.get(0), roots.get(0).dir); else showRoots(); }
             }, 800);
         }
     };
@@ -189,10 +191,13 @@ public class FilesActivity extends ToolActivity {
 
     private void loadRoots() {
         roots.clear();
-        Root in = new Root();
-        in.dir = Environment.getExternalStorageDirectory();
-        in.name = getString(R.string.files_internal);
-        roots.add(in);
+        if (!usbMode) {
+            Root in = new Root();
+            in.dir = Environment.getExternalStorageDirectory();
+            in.name = getString(R.string.files_internal);
+            roots.add(in);
+            return;
+        }
         try {
             for (StorageVolume v : getSystemService(StorageManager.class).getStorageVolumes()) {
                 if (!v.isRemovable() || !Environment.MEDIA_MOUNTED.equals(v.getState()) || v.getDirectory() == null) continue;
@@ -208,7 +213,7 @@ public class FilesActivity extends ToolActivity {
     private void showRoots() {
         dir = null;
         currentRoot = null;
-        subtitle.setText(roots.size() > 1 ? getString(R.string.files_roots_sub) : getString(R.string.files_no_usb));
+        subtitle.setText(R.string.files_roots_sub);
         items.clear();
         for (Root r : roots) {
             Item it = new Item();
@@ -238,7 +243,9 @@ public class FilesActivity extends ToolActivity {
         File[] fs = d.listFiles();
         if (fs != null) {
             List<File> files = new ArrayList<>(Arrays.asList(fs));
-            files.removeIf(x -> x.getName().startsWith("."));
+            // ocultos, y carpetas de sistema de las memorias USB (Android y Windows)
+            files.removeIf(x -> x.getName().startsWith(".") || x.getName().equals("LOST.DIR")
+                    || x.getName().equals("System Volume Information") || x.getName().equals("$RECYCLE.BIN"));
             Collator col = Collator.getInstance(Locale.getDefault());
             files.sort((a, b2) -> a.isDirectory() != b2.isDirectory() ? (a.isDirectory() ? -1 : 1) : col.compare(a.getName(), b2.getName()));
             for (File x : files) {
@@ -269,7 +276,7 @@ public class FilesActivity extends ToolActivity {
     private void up() {
         if (dir == null) { finish(); return; }
         if (currentRoot == null || dir.equals(currentRoot.dir)) {
-            if (roots.size() > 1 || clip != null) showRoots(); else finish();
+            if (roots.size() > 1) showRoots(); else finish();
             return;
         }
         File parent = dir.getParentFile();

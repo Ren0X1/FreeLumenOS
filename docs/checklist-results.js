@@ -1,4 +1,4 @@
-// escrito por tools/selftest.py · 2026-12-12 15:01
+// escrito por tools/selftest.py · 2026-12-13 11:17
 window.AUTO_RESULTS = {
  "0-0": {
   "v": "ok",
@@ -14,7 +14,7 @@ window.AUTO_RESULTS = {
  },
  "0-3": {
   "v": "ok",
-  "note": "primera app de la rejilla: com.ren0x.pruebadesinstalar/android.app.Activity"
+  "note": "primera app de la rejilla: com.ren0x.freelumenos/.FilesActivity"
  },
  "0-4": {
   "v": "ok",
@@ -26,7 +26,7 @@ window.AUTO_RESULTS = {
  },
  "1-1": {
   "v": "ok",
-  "note": "USB abre Archivos de FreeLumenOS (falta probar con una memoria): com.ren0x.freelumenos/.FilesActivity"
+  "note": "USB abre el explorador del pendrive (sin memoria solo avisa): com.ren0x.freelumenos/.UsbActivity"
  },
  "1-2": {
   "v": "ok",

@@ -21,8 +21,8 @@ final class Stock {
     }
 
     static void usb(Context c) {
-        // nuestro explorador, abierto directamente en el pendrive si hay uno puesto
-        start(c, new Intent(c, FilesActivity.class).putExtra(FilesActivity.EXTRA_USB, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), c.getString(R.string.usb));
+        // nuestro explorador, solo con las memorias USB (si no hay ninguna, avisa y no abre nada)
+        start(c, new Intent(c, UsbActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), c.getString(R.string.usb));
     }
 
     static void cast(Context c) {

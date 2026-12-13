@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.0.f0]
+
+### 🔌 USB sticks work, and the tools open properly
+- 🔌 **USB sticks are read now**: the projector's only USB port shipped in *device* mode (`persist.sys.usb0device=1`, for a PC cable), so no stick was ever detected. FreeLumenOS switches it to *host* mode on every start; ADB keeps working over Wi-Fi, and `tools/restore.py` puts it back.
+- 🚫 **No more blue Chinese "USB inserted, open it?" popup**: it comes from `com.htc.closedialog` (which can't be disabled: it holds the remote's focus button and the overheat check) and is switched on by the read-only `/oem/config.ini`; FreeLumenOS closes it on its own with the app's own `com.htc.hideUsbDialog`.
+- 📁 **Files opens from Apps** (the tools shared the home screen's task, so opening them only brought Home to the front) and shows the internal storage; **USB** (Inicio / Entradas) is its own explorer with only the USB sticks, says so if none is plugged in, and hides `LOST.DIR` and `System Volume Information`. Copy in one, paste in the other.
+- ⚡ **Free up memory is one click**: no screen, it closes the background apps, clears the caches and says how much it freed.
+
 ## [3.0.0.f0]
 
 ### 📁 Own Files, Free up memory and Upload APK: the last Chinese apps are gone

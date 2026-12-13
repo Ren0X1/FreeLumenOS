@@ -84,8 +84,11 @@
         <activity-alias android:name=".remote.Settings" android:targetActivity=".RemoteActivity" android:exported="true" />
         <activity-alias android:name=".remote.Power" android:targetActivity=".RemoteActivity" android:exported="true" />
 
-        <!-- Herramientas propias: salen en Apps (y en cualquier launcher) con su icono -->
+        <!-- Herramientas propias: salen en Apps (y en cualquier launcher) con su icono. Cada una en su
+             propia tarea: con la del inicio, abrirlas desde Apps solo traía el inicio al frente.
+             Liberar memoria no tiene pantalla: libera, avisa y listo. -->
         <activity android:name=".FilesActivity" android:exported="true" android:label="@string/files_title" android:icon="@drawable/ic_app_files"
+            android:taskAffinity="com.ren0x.freelumenos.files"
             android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -94,7 +97,8 @@
             </intent-filter>
         </activity>
         <activity android:name=".CleanerActivity" android:exported="true" android:label="@string/clean_title" android:icon="@drawable/ic_app_clean"
-            android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density" android:launchMode="singleTask">
+            android:taskAffinity="com.ren0x.freelumenos.clean" android:theme="@android:style/Theme.NoDisplay"
+            android:excludeFromRecents="true" android:noHistory="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -102,6 +106,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".ApkDropActivity" android:exported="true" android:label="@string/drop_title" android:icon="@drawable/ic_app_drop"
+            android:taskAffinity="com.ren0x.freelumenos.drop"
             android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density" android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -109,6 +114,17 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Pendrive puesto: cierra el aviso azul chino de closedialog (ver UsbMountReceiver) -->
+        <receiver android:name=".UsbMountReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_MOUNTED" />
+                <data android:scheme="file" />
+            </intent-filter>
+        </receiver>
+        <!-- USB (desde Entradas): el mismo explorador, solo con las memorias USB, en su propia tarea -->
+        <activity android:name=".UsbActivity" android:exported="false" android:label="@string/usb"
+            android:taskAffinity="com.ren0x.freelumenos.usb" android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density" />
         <activity android:name=".MediaActivity" android:exported="false" android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density" />
 

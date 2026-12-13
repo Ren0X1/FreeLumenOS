@@ -128,8 +128,8 @@ Press **Home** on the remote. 🎉 From now on the projector boots straight into
 
 | Own tools | Replaces | What |
 |-----------|----------|------|
-| 📁 **Files** | HiFileManager (`com.hisilicon.explorer`) | Internal storage and USB sticks (USB in Entradas opens it on the stick). Photo viewer, video and music player (OK pause, ⬅️➡️ jump 10 s, ⬆️⬇️ previous and next file), installs APKs; hold OK to open with another app, copy, move, rename or delete |
-| ⚡ **Free up memory** | `com.htc.clearmemory` | RAM and storage use, the apps open in the background and how much each takes; **Free up** closes them and clears every app's cache, then says how much it freed. Never touches the remote, keystone, inputs or Google services |
+| 📁 **Files** | HiFileManager (`com.hisilicon.explorer`) | Internal storage; **USB** (Inicio / Entradas) is the same explorer for USB sticks (FreeLumenOS puts the USB port in host mode and closes the stock "USB inserted" popup). Photo viewer, video and music player (OK pause, ⬅️➡️ jump 10 s, ⬆️⬇️ previous and next file), installs APKs; hold OK to open with another app, copy, move, rename or delete |
+| ⚡ **Free up memory** | `com.htc.clearmemory` | One click, no screen: closes the apps open in the background, clears every app's cache and says how much it freed. Never touches the remote, keystone, inputs or Google services |
 | 📲 **Upload APK** | the stock AppStore (`com.htc.storeos`) | Shows a QR; scan it with the phone (same Wi-Fi), choose one or more APKs and they install by themselves. The little web server only runs while the screen is open, and only answers on the QR's secret address |
 
 The Allwinner TV SDK that talks to the projector hardware (`AwTvDisplayManager`, `PQControl`, over HIDL) ships inside the stock launcher's APK, not in the system. FreeLumenOS loads just those classes from `/product/app/MagcubicOS/MagcubicOS.apk` — a read-only partition, so it stays there even when MagCubic is disabled — and none of MagCubic's own code runs.

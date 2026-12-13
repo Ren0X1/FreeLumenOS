@@ -28,6 +28,7 @@ STOCK_PROPS = {   # values on the projector as shipped (backup/<date>/getprop.tx
     "persist.sys.settings_class": _S + "MainSettingActivity",
     "persist.sys.power_package": "com.htc.closedialog",
     "persist.sys.power_class": "com.htc.closedialog.WeiMiMainActivity",
+    "persist.sys.usb0device": "1",   # USB port back to device mode (FreeLumenOS sets host)
 }
 
 

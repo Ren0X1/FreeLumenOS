@@ -90,7 +90,7 @@ def main():
     rail_to(1)
     key("DPAD_CENTER", wait=4)                                 # primera app de la rejilla
     t = top()
-    record(0, 3, t and PKG not in t, f"primera app de la rejilla: {t}")
+    record(0, 3, bool(t) and "HomeActivity" not in t, f"primera app de la rejilla: {t}")   # puede ser Archivos, que es nuestra
     key("HOME", wait=2)
     ssid = tv.shell("dumpsys wifi | grep -m1 'mWifiInfo SSID'")
     record(0, 4, "RNX" in ssid or "SSID" in ssid, "reloj y red visibles en las capturas (RNX)")
@@ -98,7 +98,7 @@ def main():
     # ---------------------------------------------------------------- Entradas
     opens(1, 0, ["DPAD_DOWN", "DPAD_CENTER"], "awlivetv", "HDMI abre la entrada (falta ver la imagen con algo enchufado)")
     key("HOME", wait=2)
-    opens(1, 1, ["DPAD_DOWN", "DPAD_RIGHT", "DPAD_CENTER"], "FilesActivity", "USB abre Archivos de FreeLumenOS (falta probar con una memoria)")
+    opens(1, 1, ["DPAD_DOWN", "DPAD_RIGHT", "DPAD_CENTER"], "UsbActivity", "USB abre el explorador del pendrive (sin memoria solo avisa)")
     opens(1, 2, ["DPAD_DOWN", "DPAD_RIGHT", "DPAD_RIGHT", "DPAD_CENTER"], "samescreen", "Duplicar pantalla abre (falta enviar desde el móvil)")
 
     # ---------------------------------------------------------------- Proyector
